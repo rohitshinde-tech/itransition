@@ -1,5 +1,8 @@
 import express from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_MOVES,
   validateMoves,
@@ -9,8 +12,14 @@ import {
 } from './utils/gameRules.js';
 import { generateRoundCommitment } from './utils/hmac.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.resolve(__dirname, '..', 'client', 'dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
+const HOST = '0.0.0.0';
 
 // In-memory store for active committed rounds (no database required).
 // Each round stores the computer's locked move and nonce until the player chooses once.
@@ -147,6 +156,24 @@ app.post('/api/round/play', (req, res) => {
   });
 });
 
+// Return JSON 404 for unknown API routes so they never hit the SPA fallback
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+// Serve React production build from ../client/dist
+app.use(express.static(clientDistPath));
+
+// Express 5-compatible SPA fallback (excludes /api and /api/*)
+app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+  if (!fs.existsSync(clientIndexPath)) {
+    return res.status(503).send(
+      'Frontend production build not found. Run "npm --prefix client run build" first.'
+    );
+  }
+  return res.sendFile(clientIndexPath);
+});
+
 // Handle malformed JSON bodies cleanly
 app.use((err, req, res, next) => {
   if (err?.type === 'entity.parse.failed') {
@@ -155,6 +182,9 @@ app.use((err, req, res, next) => {
   return next(err);
 });
 
-app.listen(PORT, () => {
-  console.log(`MoveMaster server running at http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`MoveMaster server running at http://${HOST}:${PORT}`);
+  if (!fs.existsSync(clientIndexPath)) {
+    console.warn(`Warning: React build not found at ${clientDistPath}`);
+  }
 });
