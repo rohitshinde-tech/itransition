@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+const rawBaseURL = (import.meta.env.VITE_API_BASE_URL || '/api').trim();
+const baseURL = rawBaseURL.replace(/\/+$/, '') || '/api';
 
 const api = axios.create({
   baseURL,
@@ -19,8 +20,26 @@ export function setUnauthorizedHandler(handler) {
 
 const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/verify-email', '/auth/logout'];
 
+function isHtmlResponse(response) {
+  const contentType = String(response?.headers?.['content-type'] || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    return true;
+  }
+  return typeof response?.data === 'string' && response.data.trimStart().startsWith('<');
+}
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (isHtmlResponse(response)) {
+      const error = new Error(
+        'Unexpected HTML response from the server. Check that VITE_API_BASE_URL points to your backend API URL (ending with /api).'
+      );
+      error.code = 'INVALID_API_RESPONSE';
+      error.response = response;
+      return Promise.reject(error);
+    }
+    return response;
+  },
   (error) => {
     const status = error?.response?.status;
     const requestUrl = error?.config?.url || '';

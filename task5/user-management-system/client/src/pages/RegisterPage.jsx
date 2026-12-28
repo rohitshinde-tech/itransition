@@ -65,9 +65,18 @@ export default function RegisterPage() {
         confirmPassword: form.confirmPassword,
       });
 
+      const registeredEmail = data?.user?.email;
+      if (!registeredEmail) {
+        setServerError(
+          data?.message ||
+            'Registration response was incomplete. Please verify the API configuration and try again.'
+        );
+        return;
+      }
+
       setSuccessInfo({
-        message: data.message,
-        email: data.user.email,
+        message: data.message || 'Registration successful! You can log in immediately.',
+        email: registeredEmail,
         devVerificationUrl: data.devVerificationUrl || '',
       });
       setForm({ name: '', email: '', password: '', confirmPassword: '' });

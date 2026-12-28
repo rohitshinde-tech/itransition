@@ -13,8 +13,9 @@ async function register(req, res, next) {
 
     const payload = {
       success: true,
-      message:
-        'Registration successful! A verification email has been sent. You can log in immediately.',
+      message: result.emailSentAsync
+        ? 'Registration successful! A verification email has been sent. You can log in immediately.'
+        : 'Registration successful! You can log in immediately.',
       user: result.user,
     };
 

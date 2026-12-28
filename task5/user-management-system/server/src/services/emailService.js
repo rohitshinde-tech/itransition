@@ -15,7 +15,12 @@ function escapeHtml(text) {
     .replace(/'/g, '&#39;');
 }
 
-async function sendVerificationEmail({ email, name, token }) {
+async function sendVerificationEmail(payload) {
+  if (!payload || !payload.email || !payload.token) {
+    throw new Error('Verification email requires email and token.');
+  }
+
+  const { email, name = 'User', token } = payload;
   const verificationUrl = buildVerificationUrl(token);
   const safeName = escapeHtml(name);
   const expiresHours = env.emailVerificationExpiresHours;
@@ -55,7 +60,7 @@ async function sendVerificationEmail({ email, name, token }) {
   const transporter = getTransporter();
   const info = await transporter.sendMail(mailOptions);
 
-  if (!isSmtpConfigured() && env.logDevVerificationLinks && env.nodeEnv !== 'test') {
+  if (!isSmtpConfigured() && env.logDevVerificationLinks && !env.isProd && env.nodeEnv !== 'test') {
     console.info(`[DEV EMAIL] SMTP not configured. Verification link for ${email}: ${verificationUrl}`);
   }
 

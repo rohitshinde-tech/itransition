@@ -51,6 +51,12 @@ async function registerUser({ name, email, password }) {
     throw error;
   }
 
+  if (!user || !user.email) {
+    throw new AppError('Failed to create user account.', 500, 'USER_CREATE_FAILED');
+  }
+
+  const smtpConfigured = isSmtpConfigured();
+
   // Send confirmation email asynchronously so registration returns immediately
   queueVerificationEmail({
     email: user.email,
@@ -60,11 +66,11 @@ async function registerUser({ name, email, password }) {
 
   const result = {
     user,
-    emailSentAsync: true,
+    emailSentAsync: smtpConfigured,
   };
 
   // In local development when SMTP is absent, surface the verification URL for easy manual testing
-  if (!isSmtpConfigured() && env.logDevVerificationLinks && !env.isProd) {
+  if (!smtpConfigured && env.logDevVerificationLinks && !env.isProd) {
     result.devVerificationUrl = buildVerificationUrl(rawToken);
   }
 

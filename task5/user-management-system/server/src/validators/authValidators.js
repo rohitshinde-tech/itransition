@@ -2,13 +2,14 @@ const { AppError } = require('../utils/errors');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function validateRegisterInput(body = {}) {
+function validateRegisterInput(body) {
+  const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   const errors = {};
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+  const password = typeof input.password === 'string' ? input.password : '';
   const confirmPassword =
-    body.confirmPassword !== undefined ? String(body.confirmPassword) : undefined;
+    input.confirmPassword !== undefined ? String(input.confirmPassword) : undefined;
 
   if (!name) {
     errors.name = 'Full name is required.';
@@ -41,10 +42,11 @@ function validateRegisterInput(body = {}) {
   return { name, email, password };
 }
 
-function validateLoginInput(body = {}) {
+function validateLoginInput(body) {
+  const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   const errors = {};
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
+  const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+  const password = typeof input.password === 'string' ? input.password : '';
 
   if (!email) {
     errors.email = 'Email address is required.';
