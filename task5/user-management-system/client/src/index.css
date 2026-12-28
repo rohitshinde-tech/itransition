@@ -1,0 +1,237 @@
+:root {
+  --ums-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ums-border-color: #dee2e6;
+  --ums-surface: #ffffff;
+  --ums-bg: #f4f6f9;
+  --ums-text-muted: #6c757d;
+}
+
+html,
+body {
+  font-family: var(--ums-font-family);
+  background-color: var(--ums-bg);
+  color: #212529;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navbar */
+.ums-navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--ums-border-color);
+}
+
+/* Cards */
+.ums-card {
+  background-color: var(--ums-surface);
+  border: 1px solid var(--ums-border-color);
+  border-radius: 0.5rem;
+}
+
+/* Summary metric icon circle */
+.ums-metric-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+/* Auth layout */
+.ums-auth-wrapper {
+  min-height: 100vh;
+  background-color: var(--ums-bg);
+}
+
+.ums-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: #ffffff;
+  border: 1px solid var(--ums-border-color);
+  border-radius: 0.625rem;
+}
+
+/* Table styling */
+.ums-table thead th {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid var(--ums-border-color);
+  color: #495057;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  padding: 0.75rem 0.875rem;
+  vertical-align: middle;
+}
+
+.ums-table tbody td {
+  padding: 0.75rem 0.875rem;
+  vertical-align: middle;
+  border-color: #edf0f2;
+  font-size: 0.925rem;
+}
+
+.ums-table tbody tr.table-row-selected {
+  background-color: #eef5ff;
+}
+
+.ums-table tbody tr.table-row-blocked td.user-name-cell {
+  color: #6c757d;
+}
+
+.ums-sort-button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.ums-sort-button:hover {
+  color: #0d6efd;
+}
+
+.ums-sort-button:focus-visible {
+  outline: 2px solid rgba(13, 110, 253, 0.35);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.ums-checkbox-col {
+  width: 44px;
+  text-align: center;
+}
+
+/* Toolbar icon buttons */
+.ums-icon-btn {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Lightweight CSS tooltip wrapper for toolbar icon buttons */
+.ums-tooltip-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.ums-tooltip-wrapper .ums-tooltip-text {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #212529;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.3rem;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1050;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.ums-tooltip-wrapper .ums-tooltip-text::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -4px;
+  border-width: 4px;
+  border-style: solid;
+  border-color: #212529 transparent transparent transparent;
+}
+
+.ums-tooltip-wrapper:hover .ums-tooltip-text,
+.ums-tooltip-wrapper:focus-within .ums-tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Status badges */
+.ums-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35em 0.68em;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.ums-badge-active {
+  background-color: #e6f4ea;
+  color: #137333;
+  border: 1px solid #ceead6;
+}
+
+.ums-badge-blocked {
+  background-color: #fce8e6;
+  color: #c5221f;
+  border: 1px solid #fad2cf;
+}
+
+.ums-badge-unverified {
+  background-color: #fef7e0;
+  color: #a15c00;
+  border: 1px solid #feefc3;
+}
+
+.ums-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background-color: currentColor;
+}
+
+/* Toast container */
+.ums-toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1090;
+  width: min(360px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* SweetAlert2 light corporate tuning */
+.swal2-popup {
+  font-family: var(--ums-font-family) !important;
+  border-radius: 0.625rem !important;
+}
+
+/* Keep form focus rings crisp */
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+@media (max-width: 576px) {
+  .ums-auth-card {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+}

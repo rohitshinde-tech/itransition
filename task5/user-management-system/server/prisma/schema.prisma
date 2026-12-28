@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  UNVERIFIED
+  ACTIVE
+  BLOCKED
+}
+
+model User {
+  id                       String     @id @db.Char(36)
+  name                     String     @db.VarChar(100)
+  email                    String     @unique(map: "User_email_key") @db.VarChar(255)
+  password                 String     @db.VarChar(255)
+  status                   UserStatus @default(UNVERIFIED)
+  lastLoginAt              DateTime?
+  createdAt                DateTime   @default(now())
+  updatedAt                DateTime   @updatedAt
+  emailVerificationToken   String?    @db.VarChar(255)
+  emailVerificationExpires DateTime?
+
+  @@index([lastLoginAt], map: "User_lastLoginAt_idx")
+  @@index([emailVerificationToken], map: "User_emailVerificationToken_idx")
+  @@map("User")
+}
