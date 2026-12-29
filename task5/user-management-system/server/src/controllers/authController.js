@@ -55,6 +55,7 @@ async function logout(req, res) {
 }
 
 async function getCurrentUser(req, res) {
+  res.set('Cache-Control', 'no-store');
   return res.status(200).json({
     success: true,
     user: req.user,

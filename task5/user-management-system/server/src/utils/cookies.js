@@ -1,17 +1,41 @@
 const env = require('../config/env');
 
+const VALID_SAME_SITE_VALUES = new Set(['lax', 'strict', 'none']);
+
 function getAuthCookieOptions() {
   const isProd = env.nodeEnv === 'production';
-  const sameSite = env.cookieSameSite || (isProd ? 'none' : 'lax');
-  const secure = env.cookieSecure !== undefined ? env.cookieSecure : isProd || sameSite === 'none';
+  const rawSameSite =
+    typeof env.cookieSameSite === 'string'
+      ? env.cookieSameSite.trim().toLowerCase()
+      : undefined;
+  const sameSite = VALID_SAME_SITE_VALUES.has(rawSameSite)
+    ? rawSameSite
+    : isProd
+      ? 'none'
+      : 'lax';
 
-  return {
+  // Browsers always reject SameSite=None cookies unless Secure=true
+  const secure =
+    sameSite === 'none'
+      ? true
+      : env.cookieSecure !== undefined
+        ? Boolean(env.cookieSecure)
+        : isProd;
+
+  const options = {
     httpOnly: true,
     secure,
     sameSite,
     path: '/',
     maxAge: env.cookieMaxAgeMs,
   };
+
+  // Enable CHIPS (partitioned cookies) for cross-site HTTPS cookies (e.g. separate *.onrender.com services)
+  if (sameSite === 'none' && secure) {
+    options.partitioned = true;
+  }
+
+  return options;
 }
 
 function getClearAuthCookieOptions() {

@@ -65,9 +65,30 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authService.loginUser(credentials);
-    setUser(data.user);
-    setAuthNotice('');
-    return data;
+    try {
+      const sessionData = await authService.fetchCurrentUser({
+        skipUnauthorizedHandler: true,
+      });
+      const verifiedUser = sessionData?.user || data.user;
+      setUser(verifiedUser);
+      setAuthNotice('');
+      return { ...data, user: verifiedUser };
+    } catch (err) {
+      setUser(null);
+      if (err?.response?.status === 401) {
+        const code = err?.response?.data?.code;
+        if (code === 'ACCOUNT_BLOCKED' || code === 'ACCOUNT_DELETED') {
+          throw err;
+        }
+        const cookieError = new Error(
+          'Login succeeded, but your browser did not keep the session cookie. Allow cookies for this site or configure a same-origin /api proxy and try again.'
+        );
+        cookieError.code = 'SESSION_COOKIE_BLOCKED';
+        cookieError.response = err.response;
+        throw cookieError;
+      }
+      throw err;
+    }
   }, []);
 
   const register = useCallback(async (payload) => {

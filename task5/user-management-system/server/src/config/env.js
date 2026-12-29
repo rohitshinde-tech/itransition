@@ -12,6 +12,15 @@ function parseNumber(value, fallback) {
   return Number.isFinite(num) && num > 0 ? num : fallback;
 }
 
+const VALID_SAME_SITE_VALUES = new Set(['lax', 'strict', 'none']);
+
+function parseSameSite(value) {
+  if (value === undefined || value === null) return undefined;
+  const normalized = String(value).trim().toLowerCase();
+  if (!normalized) return undefined;
+  return VALID_SAME_SITE_VALUES.has(normalized) ? normalized : undefined;
+}
+
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProd = nodeEnv === 'production';
 
@@ -55,7 +64,7 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieName: process.env.COOKIE_NAME || 'auth_token',
   cookieMaxAgeMs: parseNumber(process.env.COOKIE_MAX_AGE_MS, 7 * 24 * 60 * 60 * 1000),
-  cookieSameSite: process.env.COOKIE_SAME_SITE || undefined,
+  cookieSameSite: parseSameSite(process.env.COOKIE_SAME_SITE),
   cookieSecure:
     process.env.COOKIE_SECURE !== undefined
       ? parseBoolean(process.env.COOKIE_SECURE, isProd)

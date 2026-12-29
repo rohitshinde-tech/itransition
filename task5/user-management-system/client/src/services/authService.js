@@ -15,8 +15,8 @@ export async function logoutUser() {
   return data;
 }
 
-export async function fetchCurrentUser() {
-  const { data } = await api.get('/auth/me');
+export async function fetchCurrentUser(config = {}) {
+  const { data } = await api.get('/auth/me', config);
   return data;
 }
 

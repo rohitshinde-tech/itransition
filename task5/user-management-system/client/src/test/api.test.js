@@ -75,7 +75,7 @@ describe('authService API paths', () => {
     expect(postSpy).toHaveBeenCalledWith('/auth/verify-email', { token: 'tok-1234567890123456' });
 
     await fetchCurrentUser();
-    expect(getSpy).toHaveBeenCalledWith('/auth/me');
+    expect(getSpy).toHaveBeenCalledWith('/auth/me', {});
   });
 });
 

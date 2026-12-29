@@ -51,8 +51,9 @@ api.interceptors.response.use(
     const status = error?.response?.status;
     const requestUrl = error?.config?.url || '';
     const isPublicAuthCall = PUBLIC_AUTH_PATHS.some((path) => requestUrl.includes(path));
+    const skipUnauthorizedHandler = Boolean(error?.config?.skipUnauthorizedHandler);
 
-    if (status === 401 && !isPublicAuthCall && unauthorizedHandler) {
+    if (status === 401 && !isPublicAuthCall && !skipUnauthorizedHandler && unauthorizedHandler) {
       const code = error?.response?.data?.code || 'AUTH_REQUIRED';
       const message =
         error?.response?.data?.message || 'Your session has ended. Please log in again.';
