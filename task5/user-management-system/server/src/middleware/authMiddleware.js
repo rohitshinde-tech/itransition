@@ -3,9 +3,20 @@ const env = require('../config/env');
 const { verifyAuthToken } = require('../utils/token');
 const { clearAuthCookie } = require('../utils/cookies');
 
+function extractAuthToken(req) {
+  const authHeader = req.headers?.authorization;
+  if (typeof authHeader === 'string' && authHeader.trim()) {
+    const match = authHeader.trim().match(/^Bearer\s+(.+)$/i);
+    if (match && match[1].trim()) {
+      return match[1].trim();
+    }
+  }
+  return req.cookies?.[env.cookieName] || '';
+}
+
 async function authMiddleware(req, res, next) {
   try {
-    const token = req.cookies?.[env.cookieName];
+    const token = extractAuthToken(req);
 
     if (!token) {
       return res.status(401).json({

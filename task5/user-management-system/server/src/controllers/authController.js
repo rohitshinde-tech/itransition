@@ -35,11 +35,13 @@ async function login(req, res, next) {
     const { user, token } = await authService.loginUser(validated);
 
     setAuthCookie(res, token);
+    res.set('Cache-Control', 'no-store');
 
     return res.status(200).json({
       success: true,
       message: 'Login successful.',
       user,
+      token,
     });
   } catch (error) {
     return next(error);
@@ -48,6 +50,7 @@ async function login(req, res, next) {
 
 async function logout(req, res) {
   clearAuthCookie(res);
+  res.set('Cache-Control', 'no-store');
   return res.status(200).json({
     success: true,
     message: 'You have been logged out successfully.',

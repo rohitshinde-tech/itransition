@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
@@ -7,7 +7,7 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import LoginPage from '../pages/LoginPage';
 import { useAuth } from '../hooks/useAuth';
 import * as authService from '../services/authService';
-import api from '../services/api';
+import api, { clearStoredAuthToken, getStoredAuthToken, setStoredAuthToken } from '../services/api';
 
 const MOCK_USER = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -51,21 +51,27 @@ function renderApp(initialEntries = ['/login']) {
   );
 }
 
-describe('AuthProvider session verification & redirect flow', () => {
+describe('AuthProvider session verification, Bearer fallback & redirect flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearStoredAuthToken();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    clearStoredAuthToken();
   });
 
-  test('logs in, verifies session via /api/auth/me, renders users table, and logs out', async () => {
+  test('logs in, stores JWT, attaches Authorization header, verifies /api/auth/me, and clears on logout', async () => {
     const fetchMeSpy = vi
       .spyOn(authService, 'fetchCurrentUser')
       .mockRejectedValueOnce({ response: { status: 401, data: { code: 'AUTH_REQUIRED' } } })
       .mockResolvedValueOnce({ success: true, user: MOCK_USER });
-    vi.spyOn(authService, 'loginUser').mockResolvedValue({ success: true, user: MOCK_USER });
+    vi.spyOn(authService, 'loginUser').mockResolvedValue({
+      success: true,
+      user: MOCK_USER,
+      token: 'jwt-test-token-123',
+    });
     const logoutSpy = vi.spyOn(authService, 'logoutUser').mockResolvedValue({ success: true });
 
     renderApp(['/login']);
@@ -81,18 +87,37 @@ describe('AuthProvider session verification & redirect flow', () => {
 
     expect(await screen.findByText(/users table/i)).toBeInTheDocument();
     expect(screen.getByTestId('current-user')).toHaveTextContent('alice@example.com');
+    expect(getStoredAuthToken()).toBe('jwt-test-token-123');
     expect(fetchMeSpy).toHaveBeenLastCalledWith({ skipUnauthorizedHandler: true });
+
+    // Confirm request interceptor attaches Authorization: Bearer <token>
+    const requestHandler = api.interceptors.request.handlers[0].fulfilled;
+    const reqConfig = requestHandler({ headers: {} });
+    expect(reqConfig.headers.Authorization).toBe('Bearer jwt-test-token-123');
 
     fireEvent.click(screen.getByRole('button', { name: /logout/i }));
     expect(await screen.findByRole('button', { name: /^login$/i })).toBeInTheDocument();
     expect(logoutSpy).toHaveBeenCalledTimes(1);
+    expect(getStoredAuthToken()).toBe('');
   });
 
-  test('stays on login with clear error if browser does not retain session cookie after login', async () => {
+  test('stays on login and clears token if /api/auth/me fails after login', async () => {
     vi.spyOn(authService, 'fetchCurrentUser')
       .mockRejectedValueOnce({ response: { status: 401, data: { code: 'AUTH_REQUIRED' } } })
-      .mockRejectedValueOnce({ response: { status: 401, data: { code: 'AUTH_REQUIRED' } } });
-    vi.spyOn(authService, 'loginUser').mockResolvedValue({ success: true, user: MOCK_USER });
+      .mockRejectedValueOnce({
+        response: {
+          status: 401,
+          data: {
+            code: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please log in to continue.',
+          },
+        },
+      });
+    vi.spyOn(authService, 'loginUser').mockResolvedValue({
+      success: true,
+      user: MOCK_USER,
+      token: 'jwt-stale-token',
+    });
 
     renderApp(['/login']);
 
@@ -106,12 +131,14 @@ describe('AuthProvider session verification & redirect flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /^login$/i }));
 
     expect(
-      await screen.findByText(/did not keep the session cookie/i)
+      await screen.findByText(/authentication required\. please log in to continue/i)
     ).toBeInTheDocument();
     expect(screen.queryByText(/users table/i)).not.toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('');
   });
 
   test('keeps user authenticated on dashboard refresh when /api/auth/me returns 200', async () => {
+    setStoredAuthToken('jwt-persisted-token');
     vi.spyOn(authService, 'fetchCurrentUser').mockResolvedValue({
       success: true,
       user: MOCK_USER,
@@ -121,9 +148,11 @@ describe('AuthProvider session verification & redirect flow', () => {
 
     expect(await screen.findByText(/users table/i)).toBeInTheDocument();
     expect(screen.getByTestId('current-user')).toHaveTextContent('alice@example.com');
+    expect(getStoredAuthToken()).toBe('jwt-persisted-token');
   });
 
-  test('redirects blocked user to login with notice when protected request returns 401 ACCOUNT_BLOCKED', async () => {
+  test('redirects blocked user to login and clears stored token on 401 ACCOUNT_BLOCKED', async () => {
+    setStoredAuthToken('jwt-blocked-token');
     vi.spyOn(authService, 'fetchCurrentUser').mockResolvedValue({
       success: true,
       user: MOCK_USER,
@@ -133,23 +162,26 @@ describe('AuthProvider session verification & redirect flow', () => {
     expect(await screen.findByText(/users table/i)).toBeInTheDocument();
 
     const rejectedHandler = api.interceptors.response.handlers[0].rejected;
-    await expect(
-      rejectedHandler({
-        config: { url: '/users' },
-        response: {
-          status: 401,
-          data: {
-            code: 'ACCOUNT_BLOCKED',
-            message: 'Your account has been blocked. Contact an administrator for assistance.',
+    await act(async () => {
+      await expect(
+        rejectedHandler({
+          config: { url: '/users' },
+          response: {
+            status: 401,
+            data: {
+              code: 'ACCOUNT_BLOCKED',
+              message: 'Your account has been blocked. Contact an administrator for assistance.',
+            },
           },
-        },
-      })
-    ).rejects.toBeDefined();
+        })
+      ).rejects.toBeDefined();
+    });
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /^login$/i })).toBeInTheDocument();
     });
     expect(screen.getByText(/your account has been blocked/i)).toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('');
   });
 
   test('preserves ACCOUNT_BLOCKED error if user is blocked right after login', async () => {
@@ -164,7 +196,11 @@ describe('AuthProvider session verification & redirect flow', () => {
           },
         },
       });
-    vi.spyOn(authService, 'loginUser').mockResolvedValue({ success: true, user: MOCK_USER });
+    vi.spyOn(authService, 'loginUser').mockResolvedValue({
+      success: true,
+      user: MOCK_USER,
+      token: 'jwt-blocked-token',
+    });
 
     renderApp(['/login']);
 
@@ -178,6 +214,6 @@ describe('AuthProvider session verification & redirect flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /^login$/i }));
 
     expect(await screen.findByText(/your account has been blocked/i)).toBeInTheDocument();
-    expect(screen.queryByText(/did not keep the session cookie/i)).not.toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('');
   });
 });

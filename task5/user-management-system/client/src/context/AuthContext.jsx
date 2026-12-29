@@ -1,7 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as authService from '../services/authService';
-import { setUnauthorizedHandler } from '../services/api';
+import {
+  clearStoredAuthToken,
+  setStoredAuthToken,
+  setUnauthorizedHandler,
+} from '../services/api';
 
 export const AuthContext = createContext(null);
 
@@ -18,6 +22,7 @@ export function AuthProvider({ children }) {
 
   const forceLogout = useCallback(
     (message = '', shouldRedirect = true) => {
+      clearStoredAuthToken();
       setUser(null);
       if (message) {
         setAuthNotice(message);
@@ -52,6 +57,7 @@ export function AuthProvider({ children }) {
       setUser(data.user);
       return data.user;
     } catch {
+      clearStoredAuthToken();
       setUser(null);
       return null;
     } finally {
@@ -65,6 +71,9 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authService.loginUser(credentials);
+    if (data?.token) {
+      setStoredAuthToken(data.token);
+    }
     try {
       const sessionData = await authService.fetchCurrentUser({
         skipUnauthorizedHandler: true,
@@ -74,18 +83,20 @@ export function AuthProvider({ children }) {
       setAuthNotice('');
       return { ...data, user: verifiedUser };
     } catch (err) {
+      clearStoredAuthToken();
       setUser(null);
       if (err?.response?.status === 401) {
         const code = err?.response?.data?.code;
         if (code === 'ACCOUNT_BLOCKED' || code === 'ACCOUNT_DELETED') {
           throw err;
         }
-        const cookieError = new Error(
-          'Login succeeded, but your browser did not keep the session cookie. Allow cookies for this site or configure a same-origin /api proxy and try again.'
+        const sessionError = new Error(
+          err?.response?.data?.message ||
+            'Login succeeded, but your session could not be verified. Please try again.'
         );
-        cookieError.code = 'SESSION_COOKIE_BLOCKED';
-        cookieError.response = err.response;
-        throw cookieError;
+        sessionError.code = code || 'SESSION_VERIFICATION_FAILED';
+        sessionError.response = err.response;
+        throw sessionError;
       }
       throw err;
     }
@@ -101,6 +112,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Clear local session even if server request fails
     } finally {
+      clearStoredAuthToken();
       setUser(null);
       setAuthNotice('');
       navigate('/login', { replace: true });

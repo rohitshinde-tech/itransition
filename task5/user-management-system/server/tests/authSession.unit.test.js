@@ -92,15 +92,19 @@ describe('Production-style cookie & session auth flow (mocked DB)', () => {
     env.cookieSameSite = undefined;
     env.cookieSecure = undefined;
 
-    // 1. Login returns production Set-Cookie attributes
+    // 1. Login returns production Set-Cookie attributes AND JWT token (no-store)
     const loginRes = await request(app)
       .post('/api/auth/login')
       .set('Origin', PROD_ORIGIN)
       .send({ email: activeUser.email, password: 'secret123' });
 
     expect(loginRes.status).toBe(200);
+    expect(loginRes.headers['cache-control']).toBe('no-store');
     expect(loginRes.headers['access-control-allow-origin']).toBe(PROD_ORIGIN);
     expect(loginRes.headers['access-control-allow-credentials']).toBe('true');
+    expect(typeof loginRes.body.token).toBe('string');
+    expect(loginRes.body.token.length).toBeGreaterThan(20);
+    const bearerHeader = `Bearer ${loginRes.body.token}`;
 
     const setCookies = loginRes.headers['set-cookie'];
     expect(setCookies).toBeDefined();
@@ -187,5 +191,44 @@ describe('Production-style cookie & session auth flow (mocked DB)', () => {
     expect(deletedRes.status).toBe(401);
     expect(deletedRes.body.code).toBe('ACCOUNT_DELETED');
     expect(deletedRes.headers['set-cookie'][0]).toContain('SameSite=None');
+
+    // 9. Bearer-only flow (simulating browsers that block cross-site *.onrender.com cookies)
+    const bearerMeRes = await request(app)
+      .get('/api/auth/me')
+      .set('Origin', PROD_ORIGIN)
+      .set('Authorization', bearerHeader);
+    expect(bearerMeRes.status).toBe(200);
+    expect(bearerMeRes.body.user.email).toBe(activeUser.email);
+
+    const bearerUsersRes = await request(app)
+      .get('/api/users?sortBy=lastLoginAt&sortOrder=desc')
+      .set('Origin', PROD_ORIGIN)
+      .set('Authorization', bearerHeader);
+    expect(bearerUsersRes.status).toBe(200);
+    expect(bearerUsersRes.body.users).toHaveLength(1);
+
+    // 10. Blocked/deleted/invalid checks still enforced strictly for Bearer tokens
+    prisma.user.findUnique.mockResolvedValueOnce({ ...activeUser, status: 'BLOCKED' });
+    const bearerBlockedRes = await request(app)
+      .get('/api/users')
+      .set('Origin', PROD_ORIGIN)
+      .set('Authorization', bearerHeader);
+    expect(bearerBlockedRes.status).toBe(401);
+    expect(bearerBlockedRes.body.code).toBe('ACCOUNT_BLOCKED');
+
+    prisma.user.findUnique.mockResolvedValueOnce(null);
+    const bearerDeletedRes = await request(app)
+      .get('/api/auth/me')
+      .set('Origin', PROD_ORIGIN)
+      .set('Authorization', bearerHeader);
+    expect(bearerDeletedRes.status).toBe(401);
+    expect(bearerDeletedRes.body.code).toBe('ACCOUNT_DELETED');
+
+    const bearerInvalidRes = await request(app)
+      .get('/api/auth/me')
+      .set('Origin', PROD_ORIGIN)
+      .set('Authorization', 'Bearer invalid.jwt.token');
+    expect(bearerInvalidRes.status).toBe(401);
+    expect(bearerInvalidRes.body.code).toBe('INVALID_TOKEN');
   });
 });
