@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
   const [authNotice, setAuthNotice] = useState('');
   const navigate = useNavigate();
   const initializingRef = useRef(true);
+  const sessionVersionRef = useRef(0);
 
   useEffect(() => {
     initializingRef.current = initializing;
@@ -22,6 +23,7 @@ export function AuthProvider({ children }) {
 
   const forceLogout = useCallback(
     (message = '', shouldRedirect = true) => {
+      sessionVersionRef.current += 1;
       clearStoredAuthToken();
       setUser(null);
       if (message) {
@@ -52,11 +54,19 @@ export function AuthProvider({ children }) {
   }, [forceLogout]);
 
   const refreshSession = useCallback(async () => {
+    const requestVersion = sessionVersionRef.current;
     try {
       const data = await authService.fetchCurrentUser();
+      if (requestVersion !== sessionVersionRef.current) {
+        return null;
+      }
       setUser(data.user);
       return data.user;
     } catch {
+      // Ignore stale /auth/me failures if login/logout occurred while this request was in flight
+      if (requestVersion !== sessionVersionRef.current) {
+        return null;
+      }
       clearStoredAuthToken();
       setUser(null);
       return null;
@@ -71,6 +81,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authService.loginUser(credentials);
+    const loginVersion = ++sessionVersionRef.current;
     if (data?.token) {
       setStoredAuthToken(data.token);
     }
@@ -78,13 +89,18 @@ export function AuthProvider({ children }) {
       const sessionData = await authService.fetchCurrentUser({
         skipUnauthorizedHandler: true,
       });
+      if (loginVersion !== sessionVersionRef.current) {
+        return { ...data, user: sessionData?.user || data.user };
+      }
       const verifiedUser = sessionData?.user || data.user;
       setUser(verifiedUser);
       setAuthNotice('');
       return { ...data, user: verifiedUser };
     } catch (err) {
-      clearStoredAuthToken();
-      setUser(null);
+      if (loginVersion === sessionVersionRef.current) {
+        clearStoredAuthToken();
+        setUser(null);
+      }
       if (err?.response?.status === 401) {
         const code = err?.response?.data?.code;
         if (code === 'ACCOUNT_BLOCKED' || code === 'ACCOUNT_DELETED') {
@@ -107,6 +123,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    sessionVersionRef.current += 1;
     try {
       await authService.logoutUser();
     } catch {

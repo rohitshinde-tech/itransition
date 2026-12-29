@@ -58,12 +58,30 @@ const api = axios.create({
   timeout: 15000,
 });
 
+function readHeader(headers, name) {
+  if (!headers) return '';
+  if (typeof headers.get === 'function') {
+    return headers.get(name) || '';
+  }
+  const target = name.toLowerCase();
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === target);
+  return key ? headers[key] || '' : '';
+}
+
+function setHeader(headers, name, value) {
+  if (typeof headers.set === 'function') {
+    headers.set(name, value);
+    return;
+  }
+  headers[name] = value;
+}
+
 api.interceptors.request.use((config) => {
   const token = getStoredAuthToken();
   if (token) {
     config.headers = config.headers || {};
-    if (!config.headers.Authorization) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (!readHeader(config.headers, 'Authorization')) {
+      setHeader(config.headers, 'Authorization', `Bearer ${token}`);
     }
   }
   return config;
@@ -104,6 +122,12 @@ api.interceptors.response.use(
     const skipUnauthorizedHandler = Boolean(error?.config?.skipUnauthorizedHandler);
 
     if (status === 401 && !isPublicAuthCall && !skipUnauthorizedHandler && unauthorizedHandler) {
+      const failedAuthHeader = String(readHeader(error?.config?.headers, 'Authorization')).trim();
+      const currentToken = getStoredAuthToken();
+      // Never wipe a newer token if a stale request (sent with no/older token) returns 401
+      if (currentToken && failedAuthHeader !== `Bearer ${currentToken}`) {
+        return Promise.reject(error);
+      }
       clearStoredAuthToken();
       const code = error?.response?.data?.code || 'AUTH_REQUIRED';
       const message =

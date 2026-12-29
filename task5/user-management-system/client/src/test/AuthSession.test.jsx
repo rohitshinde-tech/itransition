@@ -165,7 +165,10 @@ describe('AuthProvider session verification, Bearer fallback & redirect flow', (
     await act(async () => {
       await expect(
         rejectedHandler({
-          config: { url: '/users' },
+          config: {
+            url: '/users',
+            headers: { Authorization: 'Bearer jwt-blocked-token' },
+          },
           response: {
             status: 401,
             data: {
@@ -182,6 +185,42 @@ describe('AuthProvider session verification, Bearer fallback & redirect flow', (
     });
     expect(screen.getByText(/your account has been blocked/i)).toBeInTheDocument();
     expect(getStoredAuthToken()).toBe('');
+  });
+
+  test('ignores stale 401 responses sent with an older/empty Authorization header', async () => {
+    setStoredAuthToken('jwt-fresh-token');
+    vi.spyOn(authService, 'fetchCurrentUser').mockResolvedValue({
+      success: true,
+      user: MOCK_USER,
+    });
+
+    renderApp(['/dashboard']);
+    expect(await screen.findByText(/users table/i)).toBeInTheDocument();
+
+    const rejectedHandler = api.interceptors.response.handlers[0].rejected;
+    await act(async () => {
+      await expect(
+        rejectedHandler({
+          config: { url: '/users', headers: { Authorization: 'Bearer jwt-old-token' } },
+          response: { status: 401, data: { code: 'AUTH_REQUIRED' } },
+        })
+      ).rejects.toBeDefined();
+    });
+
+    expect(screen.getByText(/users table/i)).toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('jwt-fresh-token');
+  });
+
+  test('sets Authorization header using AxiosHeaders-compatible set/get API', () => {
+    setStoredAuthToken('jwt-axios-header-token');
+    const store = new Map([['Content-Type', 'application/json']]);
+    const axiosLikeHeaders = {
+      get: (k) => store.get(k),
+      set: (k, v) => store.set(k, v),
+    };
+    const requestHandler = api.interceptors.request.handlers[0].fulfilled;
+    requestHandler({ headers: axiosLikeHeaders });
+    expect(store.get('Authorization')).toBe('Bearer jwt-axios-header-token');
   });
 
   test('preserves ACCOUNT_BLOCKED error if user is blocked right after login', async () => {
