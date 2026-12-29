@@ -5,6 +5,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import ProtectedRoute from '../components/ProtectedRoute';
 import LoginPage from '../pages/LoginPage';
+import DashboardPage from '../pages/DashboardPage';
 import { useAuth } from '../hooks/useAuth';
 import * as authService from '../services/authService';
 import api, { clearStoredAuthToken, getStoredAuthToken, setStoredAuthToken } from '../services/api';
@@ -253,6 +254,183 @@ describe('AuthProvider session verification, Bearer fallback & redirect flow', (
     fireEvent.click(screen.getByRole('button', { name: /^login$/i }));
 
     expect(await screen.findByText(/your account has been blocked/i)).toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('');
+  });
+});
+
+describe('Real DashboardPage + Axios adapter end-to-end auth flow', () => {
+  const originalAdapter = api.defaults.adapter;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearStoredAuthToken();
+  });
+
+  afterEach(() => {
+    api.defaults.adapter = originalAdapter;
+    vi.restoreAllMocks();
+    clearStoredAuthToken();
+  });
+
+  function renderRealApp(initialEntries = ['/login']) {
+    return render(
+      <MemoryRouter initialEntries={initialEntries}>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <DashboardPage />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    );
+  }
+
+  test('login -> /api/auth/me -> real DashboardPage GET /api/users sends Bearer token + withCredentials', async () => {
+    const capturedRequests = [];
+    let loggedIn = false;
+
+    api.defaults.adapter = async (config) => {
+      const authHeader =
+        typeof config.headers?.get === 'function'
+          ? config.headers.get('Authorization')
+          : config.headers?.Authorization;
+      capturedRequests.push({
+        method: config.method,
+        url: config.url,
+        params: config.params,
+        withCredentials: config.withCredentials,
+        authorization: authHeader || '',
+      });
+
+      const makeRes = (status, data) => ({
+        status,
+        statusText: status === 200 ? 'OK' : 'Unauthorized',
+        headers: { 'content-type': 'application/json' },
+        config,
+        data,
+      });
+
+      if (config.url === '/auth/login') {
+        loggedIn = true;
+        return makeRes(200, { success: true, user: MOCK_USER, token: 'jwt-real-flow-token' });
+      }
+      if (config.url === '/auth/me') {
+        if (!loggedIn || authHeader !== 'Bearer jwt-real-flow-token') {
+          const err = new Error('Unauthorized');
+          err.config = config;
+          err.response = makeRes(401, {
+            success: false,
+            code: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please log in to continue.',
+          });
+          throw err;
+        }
+        return makeRes(200, { success: true, user: MOCK_USER });
+      }
+      if (config.url === '/users') {
+        if (authHeader !== 'Bearer jwt-real-flow-token') {
+          const err = new Error('Unauthorized');
+          err.config = config;
+          err.response = makeRes(401, {
+            success: false,
+            code: 'AUTH_REQUIRED',
+            message: 'Authentication required. Please log in to continue.',
+          });
+          throw err;
+        }
+        return makeRes(200, {
+          success: true,
+          users: [
+            MOCK_USER,
+            {
+              id: '22222222-2222-4222-8222-222222222222',
+              name: 'Bob Member',
+              email: 'bob@example.com',
+              status: 'ACTIVE',
+              lastLoginAt: '2026-12-29T10:00:00.000Z',
+              createdAt: '2026-12-01T10:00:00.000Z',
+            },
+          ],
+          summary: { total: 2, active: 2, blocked: 0, unverified: 0 },
+        });
+      }
+      if (config.url === '/auth/logout') {
+        loggedIn = false;
+        return makeRes(200, { success: true, message: 'Logged out.' });
+      }
+      throw new Error(`Unexpected request: ${config.url}`);
+    };
+
+    const view = renderRealApp(['/login']);
+    await screen.findByRole('button', { name: /^login$/i });
+    fireEvent.change(screen.getByLabelText(/email address/i), {
+      target: { value: 'alice@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^password$/i), {
+      target: { value: 'secret123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^login$/i }));
+
+    expect(await screen.findByText('Bob Member')).toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('jwt-real-flow-token');
+
+    const usersReq = capturedRequests.find((r) => r.url === '/users');
+    expect(usersReq).toMatchObject({
+      method: 'get',
+      url: '/users',
+      params: { sortBy: 'lastLoginAt', sortOrder: 'desc' },
+      withCredentials: true,
+      authorization: 'Bearer jwt-real-flow-token',
+    });
+
+    // Simulate page refresh on /dashboard
+    view.unmount();
+    renderRealApp(['/dashboard']);
+    expect(await screen.findByText('Bob Member')).toBeInTheDocument();
+
+    // Logout clears token and redirects to /login
+    fireEvent.click(screen.getByRole('button', { name: /logout/i }));
+    expect(await screen.findByRole('button', { name: /^login$/i })).toBeInTheDocument();
+    expect(getStoredAuthToken()).toBe('');
+  });
+
+  test('redirects deleted account on GET /api/users to login with clear message', async () => {
+    setStoredAuthToken('jwt-deleted-token');
+    api.defaults.adapter = async (config) => {
+      const makeRes = (status, data) => ({
+        status,
+        statusText: status === 200 ? 'OK' : 'Unauthorized',
+        headers: { 'content-type': 'application/json' },
+        config,
+        data,
+      });
+      if (config.url === '/auth/me') {
+        return makeRes(200, { success: true, user: MOCK_USER });
+      }
+      if (config.url === '/users') {
+        const err = new Error('Unauthorized');
+        err.config = config;
+        err.response = makeRes(401, {
+          success: false,
+          code: 'ACCOUNT_DELETED',
+          message: 'Your account no longer exists. Please register or log in with another account.',
+        });
+        throw err;
+      }
+      throw new Error(`Unexpected request: ${config.url}`);
+    };
+
+    renderRealApp(['/dashboard']);
+    expect(await screen.findByText(/your account no longer exists/i)).toBeInTheDocument();
     expect(getStoredAuthToken()).toBe('');
   });
 });
