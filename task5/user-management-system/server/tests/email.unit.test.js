@@ -130,9 +130,9 @@ describe('SMTP & emailService configuration and error handling', () => {
         secure: false,
         requireTLS: true,
         family: 4,
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
       })
     );
   });

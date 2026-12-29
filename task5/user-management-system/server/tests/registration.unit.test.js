@@ -260,4 +260,38 @@ describe('Registration Flow (unit / mocked DB & SMTP)', () => {
       /requires email and token/i
     );
   });
+
+  test('12. Registration does NOT report email sent when SMTP delivery fails and keeps user UNVERIFIED', async () => {
+    jest.spyOn(prisma.user, 'create').mockImplementation(async ({ data }) => ({
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      status: data.status,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    const smtpTimeoutErr = new Error('Connection timeout');
+    smtpTimeoutErr.code = 'ETIMEDOUT';
+    mailer.isSmtpConfigured.mockReturnValue(true);
+    mailer.getTransporter.mockReturnValue({
+      sendMail: jest.fn().mockRejectedValue(smtpTimeoutErr),
+    });
+
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Timeout User',
+      email: 'timeout@example.com',
+      password: 'secret',
+      confirmPassword: 'secret',
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.user.status).toBe('UNVERIFIED');
+    expect(res.body.emailSent).toBe(false);
+    expect(res.body.emailStatus).toBe('failed');
+    expect(res.body.emailErrorCode).toBe('ETIMEDOUT');
+    expect(res.body.message).not.toMatch(/email has been sent/i);
+    expect(res.body.message).toMatch(/could not send the verification email/i);
+  });
 });

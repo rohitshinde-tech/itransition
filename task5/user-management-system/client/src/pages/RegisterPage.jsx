@@ -77,11 +77,17 @@ export default function RegisterPage() {
       setSuccessInfo({
         message: data.message || 'Registration successful! You can log in immediately.',
         email: registeredEmail,
+        emailStatus: data.emailStatus || (data.emailSent ? 'sent' : 'not_configured'),
+        emailErrorCode: data.emailErrorCode || '',
         devVerificationUrl: data.devVerificationUrl || '',
       });
       setForm({ name: '', email: '', password: '', confirmPassword: '' });
       setErrors({});
-      toast.success('Account created successfully.');
+      if (data.emailStatus === 'failed') {
+        toast.warning('Account created, but the verification email could not be sent.');
+      } else {
+        toast.success('Account created successfully.');
+      }
     } catch (err) {
       const fieldErrors = err?.response?.data?.errors;
       if (fieldErrors && typeof fieldErrors === 'object') {
@@ -110,6 +116,20 @@ export default function RegisterPage() {
               </div>
             </div>
           </div>
+
+          {successInfo.emailStatus === 'failed' && (
+            <div className="alert alert-warning d-flex align-items-start gap-2 small" role="alert">
+              <BsExclamationCircleFill className="flex-shrink-0 mt-1" size={16} aria-hidden="true" />
+              <div>
+                <div className="fw-semibold mb-1">Verification email not delivered</div>
+                <div>
+                  Your account was created as <strong>Unverified</strong> and you can still log in,
+                  but the verification email failed to send
+                  {successInfo.emailErrorCode ? ` (${successInfo.emailErrorCode})` : ''}.
+                </div>
+              </div>
+            </div>
+          )}
 
           {successInfo.devVerificationUrl && (
             <div className="alert alert-info small" role="note">

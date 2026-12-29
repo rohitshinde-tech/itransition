@@ -119,4 +119,29 @@ describe('RegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /^register$/i }));
     expect(await screen.findByText(/please enter a valid email address/i)).toBeInTheDocument();
   });
+
+  test('shows warning when account is created but verification email fails to send', async () => {
+    const registerMock = vi.fn().mockResolvedValue({
+      success: true,
+      emailSent: false,
+      emailStatus: 'failed',
+      emailErrorCode: 'ETIMEDOUT',
+      message:
+        'Registration successful! You can log in immediately, but we could not send the verification email right now.',
+      user: {
+        id: '123',
+        name: 'Rohit Shinde',
+        email: 'rohit@example.com',
+        status: 'UNVERIFIED',
+      },
+    });
+
+    renderRegisterPage(registerMock);
+    fillValidForm();
+    fireEvent.click(screen.getByRole('button', { name: /^register$/i }));
+
+    expect(await screen.findByText(/verification email not delivered/i)).toBeInTheDocument();
+    expect(screen.getByText(/ETIMEDOUT/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Unverified/i).length).toBeGreaterThanOrEqual(1);
+  });
 });

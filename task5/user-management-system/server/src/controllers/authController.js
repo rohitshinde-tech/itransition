@@ -11,11 +11,21 @@ async function register(req, res, next) {
     const validated = validateRegisterInput(req.body);
     const result = await authService.registerUser(validated);
 
+    let message = 'Registration successful! You can log in immediately.';
+    if (result.emailStatus === 'sent' || result.emailSent) {
+      message =
+        'Registration successful! A verification email has been sent. You can log in immediately.';
+    } else if (result.emailStatus === 'failed') {
+      message =
+        'Registration successful! You can log in immediately, but we could not send the verification email right now.';
+    }
+
     const payload = {
       success: true,
-      message: result.emailSentAsync
-        ? 'Registration successful! A verification email has been sent. You can log in immediately.'
-        : 'Registration successful! You can log in immediately.',
+      message,
+      emailSent: Boolean(result.emailSent),
+      emailStatus: result.emailStatus || (result.emailSent ? 'sent' : 'not_configured'),
+      ...(result.emailErrorCode ? { emailErrorCode: result.emailErrorCode } : {}),
       user: result.user,
     };
 

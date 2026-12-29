@@ -10,7 +10,11 @@ const {
 } = require('../utils/token');
 const { AppError } = require('../utils/errors');
 const { isUniqueConstraintError } = require('../utils/prismaError');
-const { queueVerificationEmail, buildVerificationUrl } = require('./emailService');
+const {
+  sendVerificationEmail,
+  buildVerificationUrl,
+  sanitizeEmailError,
+} = require('./emailService');
 
 const PUBLIC_USER_SELECT = {
   id: true,
@@ -57,16 +61,43 @@ async function registerUser({ name, email, password }) {
 
   const smtpConfigured = isSmtpConfigured();
 
-  // Send confirmation email asynchronously so registration returns immediately
-  queueVerificationEmail({
-    email: user.email,
-    name: user.name,
-    token: rawToken,
-  });
+  let emailSent = false;
+  let emailStatus = smtpConfigured ? 'failed' : 'not_configured';
+  let emailErrorCode = null;
+
+  // Attempt delivery before responding so registration never falsely reports email delivery on failure.
+  // In production when SMTP is unset, skip the dev JSON transport and report not_configured accurately.
+  if (smtpConfigured || !env.isProd) {
+    try {
+      const emailResult = await sendVerificationEmail({
+        email: user.email,
+        name: user.name,
+        token: rawToken,
+      });
+      if (smtpConfigured && emailResult?.deliveredViaSmtp) {
+        emailSent = true;
+        emailStatus = 'sent';
+      }
+    } catch (emailError) {
+      const details = sanitizeEmailError(emailError);
+      emailSent = false;
+      emailStatus = 'failed';
+      emailErrorCode = details.code || 'EMAIL_SEND_FAILED';
+      if (env.nodeEnv !== 'test') {
+        console.error('[Email Error] Failed to send verification email:', details);
+      }
+    }
+  } else if (env.nodeEnv !== 'test') {
+    console.error(
+      '[Email Error] SMTP is not configured in production (SMTP_HOST, SMTP_USER, SMTP_PASS required). Verification email was not sent.'
+    );
+  }
 
   const result = {
     user,
-    emailSentAsync: smtpConfigured,
+    emailSent,
+    emailStatus,
+    ...(emailErrorCode ? { emailErrorCode } : {}),
   };
 
   // In local development when SMTP is absent, surface the verification URL for easy manual testing

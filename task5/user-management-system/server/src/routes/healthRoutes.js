@@ -1,15 +1,18 @@
 const express = require('express');
 const prisma = require('../config/prisma');
+const { getSmtpHealthStatus } = require('../config/mailer');
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
+  const email = typeof getSmtpHealthStatus === 'function' ? getSmtpHealthStatus() : undefined;
   try {
     await prisma.$queryRaw`SELECT 1`;
     return res.status(200).json({
       success: true,
       status: 'ok',
       database: 'connected',
+      ...(email ? { email } : {}),
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
@@ -17,6 +20,7 @@ router.get('/', async (req, res) => {
       success: false,
       status: 'degraded',
       database: 'disconnected',
+      ...(email ? { email } : {}),
       timestamp: new Date().toISOString(),
     });
   }
