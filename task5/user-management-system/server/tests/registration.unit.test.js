@@ -294,4 +294,53 @@ describe('Registration Flow (unit / mocked DB & SMTP)', () => {
     expect(res.body.message).not.toMatch(/email has been sent/i);
     expect(res.body.message).toMatch(/could not send the verification email/i);
   });
+
+  test('13. Registration sends via Resend HTTPS API when RESEND_API_KEY is configured and keeps user UNVERIFIED', async () => {
+    const { Resend } = require('resend');
+    const originalResend = env.resend ? { ...env.resend } : undefined;
+    env.resend = {
+      apiKey: 're_test_reg_key',
+      from: 'User Management System <onboarding@resend.dev>',
+    };
+    mailer.isSmtpConfigured.mockReturnValue(false);
+
+    jest.spyOn(prisma.user, 'create').mockImplementation(async ({ data }) => ({
+      id: data.id,
+      name: data.name,
+      email: data.email,
+      status: data.status,
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    const sendSpy = jest
+      .spyOn(Resend.prototype, 'post')
+      .mockResolvedValue({ data: { id: 'resend-reg-001' }, error: null });
+
+    try {
+      const res = await request(app).post('/api/auth/register').send({
+        name: 'Resend User',
+        email: 'resenduser@example.com',
+        password: 'secret',
+        confirmPassword: 'secret',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+      expect(res.body.user.status).toBe('UNVERIFIED');
+      expect(res.body.emailSent).toBe(true);
+      expect(res.body.emailStatus).toBe('sent');
+      expect(res.body.message).toMatch(/verification email has been sent/i);
+      expect(sendSpy).toHaveBeenCalledWith(
+        '/emails',
+        expect.objectContaining({
+          from: 'User Management System <onboarding@resend.dev>',
+          to: ['resenduser@example.com'],
+        }),
+        expect.anything()
+      );
+    } finally {
+      env.resend = originalResend || { apiKey: '', from: '' };
+    }
+  });
 });

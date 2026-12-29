@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 const env = require('../src/config/env');
 const mailer = require('../src/config/mailer');
 const {
@@ -14,6 +15,8 @@ function loadFreshEnv(overrides) {
     'NODE_ENV',
     'CLIENT_ORIGIN',
     'CLIENT_APP_URL',
+    'RESEND_API_KEY',
+    'EMAIL_FROM',
     'SMTP_HOST',
     'SMTP_PORT',
     'SMTP_SECURE',
@@ -48,8 +51,10 @@ function loadFreshEnv(overrides) {
   return freshEnv;
 }
 
-describe('SMTP & emailService configuration and error handling', () => {
+describe('Resend, SMTP & emailService configuration and error handling', () => {
   const originalSmtp = { ...env.smtp };
+  const originalResend = env.resend ? { ...env.resend } : undefined;
+  const originalEmailFrom = env.emailFrom;
   const originalClientAppUrl = env.clientAppUrl;
   const originalNodeEnv = env.nodeEnv;
 
@@ -57,6 +62,8 @@ describe('SMTP & emailService configuration and error handling', () => {
     jest.restoreAllMocks();
     mailer.resetTransporter();
     env.smtp = { ...originalSmtp };
+    env.resend = originalResend ? { ...originalResend } : { apiKey: '', from: '' };
+    env.emailFrom = originalEmailFrom;
     env.clientAppUrl = originalClientAppUrl;
     env.nodeEnv = originalNodeEnv;
   });
@@ -230,5 +237,116 @@ describe('SMTP & emailService configuration and error handling', () => {
     );
     expect(JSON.stringify(errSpy.mock.calls)).not.toContain('supersecretapppass');
     expect(JSON.stringify(errSpy.mock.calls)).not.toContain('secret-verify-token-888');
+  });
+
+  test('loads RESEND_API_KEY and EMAIL_FROM securely with safe default sender', () => {
+    const freshWithCustom = loadFreshEnv({
+      NODE_ENV: 'production',
+      RESEND_API_KEY: ' "re_test_123456" ',
+      EMAIL_FROM: ' "User Management <verify@example.org>" ',
+    });
+    expect(freshWithCustom.resend.apiKey).toBe('re_test_123456');
+    expect(freshWithCustom.resend.from).toBe('User Management <verify@example.org>');
+    expect(freshWithCustom.emailFrom).toBe('User Management <verify@example.org>');
+
+    const freshWithDefault = loadFreshEnv({
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_test_default',
+      EMAIL_FROM: undefined,
+      SMTP_FROM: 'User Management System <noreply@example.com>',
+    });
+    expect(freshWithDefault.resend.from).toBe(
+      'User Management System <onboarding@resend.dev>'
+    );
+  });
+
+  test('sends verification email via official Resend SDK preserving template and deployed URL', async () => {
+    env.nodeEnv = 'production';
+    env.clientAppUrl = 'https://user-management-system-frontend-nd32.onrender.com';
+    env.resend = {
+      apiKey: 're_live_secret_key_xyz',
+      from: 'User Management System <onboarding@resend.dev>',
+    };
+    env.emailFrom = env.resend.from;
+
+    const sendMock = jest.fn().mockResolvedValue({
+      data: { id: 'resend-msg-001' },
+      error: null,
+    });
+    jest.spyOn(mailer, 'getResendClient').mockReturnValue({ emails: { send: sendMock } });
+    const infoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
+
+    const result = await sendVerificationEmail({
+      email: 'pavel@example.com',
+      name: 'Pavel',
+      token: 'raw-resend-token-456',
+    });
+
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: 'User Management System <onboarding@resend.dev>',
+        to: ['pavel@example.com'],
+        subject: 'Verify your email address — User Management System',
+        html: expect.stringContaining(
+          'https://user-management-system-frontend-nd32.onrender.com/verify-email?token=raw-resend-token-456'
+        ),
+        text: expect.stringContaining(
+          'https://user-management-system-frontend-nd32.onrender.com/verify-email?token=raw-resend-token-456'
+        ),
+      })
+    );
+    expect(result).toEqual({
+      messageId: 'resend-msg-001',
+      deliveredViaResend: true,
+      deliveredViaSmtp: false,
+      provider: 'resend',
+    });
+    expect(infoSpy).toHaveBeenCalledWith(expect.stringContaining('resend-msg-001'));
+    expect(JSON.stringify(infoSpy.mock.calls)).not.toContain('raw-resend-token-456');
+    expect(JSON.stringify(infoSpy.mock.calls)).not.toContain('re_live_secret_key_xyz');
+    expect(mailer.getEmailHealthStatus()).toEqual({
+      configured: true,
+      provider: 'resend',
+      transport: 'https',
+      status: 'ready',
+    });
+  });
+
+  test('redacts Resend API key and tokens when Resend returns an error', async () => {
+    env.resend = {
+      apiKey: 're_super_secret_abc123',
+      from: 'User Management System <onboarding@resend.dev>',
+    };
+
+    const sendMock = jest.fn().mockResolvedValue({
+      data: null,
+      error: {
+        name: 'validation_error',
+        statusCode: 403,
+        message:
+          'You can only send testing emails to your own email address (key re_super_secret_abc123, https://x.test?token=tok-secret)',
+      },
+    });
+    jest.spyOn(mailer, 'getResendClient').mockReturnValue({ emails: { send: sendMock } });
+
+    let caught;
+    try {
+      await sendVerificationEmail({
+        email: 'other@example.com',
+        name: 'Other',
+        token: 'tok-secret',
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeDefined();
+    expect(caught.code).toBe('validation_error');
+    const sanitized = sanitizeEmailError(caught);
+    expect(sanitized.responseCode).toBe(403);
+    expect(sanitized.message).not.toContain('re_super_secret_abc123');
+    expect(sanitized.message).not.toContain('tok-secret');
+    expect(sanitized.hint).toMatch(/RESEND_API_KEY/i);
+    expect(Resend).toBeDefined();
   });
 });

@@ -1,7 +1,9 @@
 const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 const env = require('./env');
 
 let cachedTransporter = null;
+let cachedResendClient = null;
 let lastVerifyStatus = {
   state: 'unverified',
   checkedAt: null,
@@ -9,12 +11,37 @@ let lastVerifyStatus = {
   errorHint: null,
 };
 
+function isResendConfigured() {
+  return Boolean(env.resend?.apiKey);
+}
+
 function isSmtpConfigured() {
   return Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
 }
 
+function getEmailProvider() {
+  if (isResendConfigured()) return 'resend';
+  if (isSmtpConfigured()) return 'smtp';
+  return 'none';
+}
+
+function resetResendClient() {
+  cachedResendClient = null;
+}
+
+function getResendClient() {
+  if (!isResendConfigured()) {
+    return null;
+  }
+  if (!cachedResendClient) {
+    cachedResendClient = new Resend(env.resend.apiKey);
+  }
+  return cachedResendClient;
+}
+
 function resetTransporter() {
   cachedTransporter = null;
+  cachedResendClient = null;
   lastVerifyStatus = {
     state: 'unverified',
     checkedAt: null,
@@ -109,10 +136,32 @@ function getSmtpHealthStatus() {
   };
 }
 
+function getEmailHealthStatus() {
+  if (isResendConfigured()) {
+    return {
+      configured: true,
+      provider: 'resend',
+      transport: 'https',
+      status: 'ready',
+    };
+  }
+
+  return {
+    provider: isSmtpConfigured() ? 'smtp' : 'none',
+    transport: isSmtpConfigured() ? 'smtp' : 'none',
+    ...getSmtpHealthStatus(),
+  };
+}
+
 module.exports = {
+  isResendConfigured,
+  getResendClient,
+  resetResendClient,
   isSmtpConfigured,
+  getEmailProvider,
   getTransporter,
   verifySmtpConnection,
   getSmtpHealthStatus,
+  getEmailHealthStatus,
   resetTransporter,
 };

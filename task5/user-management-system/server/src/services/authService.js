@@ -59,22 +59,24 @@ async function registerUser({ name, email, password }) {
     throw new AppError('Failed to create user account.', 500, 'USER_CREATE_FAILED');
   }
 
+  const resendConfigured = Boolean(env.resend?.apiKey);
   const smtpConfigured = isSmtpConfigured();
+  const emailConfigured = resendConfigured || smtpConfigured;
 
   let emailSent = false;
-  let emailStatus = smtpConfigured ? 'failed' : 'not_configured';
+  let emailStatus = emailConfigured ? 'failed' : 'not_configured';
   let emailErrorCode = null;
 
   // Attempt delivery before responding so registration never falsely reports email delivery on failure.
-  // In production when SMTP is unset, skip the dev JSON transport and report not_configured accurately.
-  if (smtpConfigured || !env.isProd) {
+  // In production when no provider is configured, skip the dev JSON transport and report not_configured accurately.
+  if (emailConfigured || !env.isProd) {
     try {
       const emailResult = await sendVerificationEmail({
         email: user.email,
         name: user.name,
         token: rawToken,
       });
-      if (smtpConfigured && emailResult?.deliveredViaSmtp) {
+      if (emailResult?.deliveredViaResend || (smtpConfigured && emailResult?.deliveredViaSmtp)) {
         emailSent = true;
         emailStatus = 'sent';
       }
@@ -89,7 +91,7 @@ async function registerUser({ name, email, password }) {
     }
   } else if (env.nodeEnv !== 'test') {
     console.error(
-      '[Email Error] SMTP is not configured in production (SMTP_HOST, SMTP_USER, SMTP_PASS required). Verification email was not sent.'
+      '[Email Error] No email provider configured in production (set RESEND_API_KEY and EMAIL_FROM, or SMTP_HOST/SMTP_USER/SMTP_PASS). Verification email was not sent.'
     );
   }
 
@@ -100,8 +102,8 @@ async function registerUser({ name, email, password }) {
     ...(emailErrorCode ? { emailErrorCode } : {}),
   };
 
-  // In local development when SMTP is absent, surface the verification URL for easy manual testing
-  if (!smtpConfigured && env.logDevVerificationLinks && !env.isProd) {
+  // In local development when no email provider is configured, surface the verification URL for manual testing
+  if (!emailConfigured && env.logDevVerificationLinks && !env.isProd) {
     result.devVerificationUrl = buildVerificationUrl(rawToken);
   }
 

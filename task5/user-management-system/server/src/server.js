@@ -2,7 +2,11 @@ const app = require('./app');
 const env = require('./config/env');
 const { validateEnv } = require('./config/env');
 const prisma = require('./config/prisma');
-const { isSmtpConfigured, verifySmtpConnection } = require('./config/mailer');
+const {
+  isResendConfigured,
+  isSmtpConfigured,
+  verifySmtpConnection,
+} = require('./config/mailer');
 const { sanitizeEmailError } = require('./services/emailService');
 const { getAuthCookieOptions } = require('./utils/cookies');
 
@@ -18,19 +22,14 @@ async function startServer() {
       console.error('Check DATABASE_URL and ensure MySQL 8 is running.');
     }
 
-    if (!isSmtpConfigured()) {
-      const missingVars = [
-        !env.smtp.host ? 'SMTP_HOST' : null,
-        !env.smtp.user ? 'SMTP_USER' : null,
-        !env.smtp.pass ? 'SMTP_PASS' : null,
-      ].filter(Boolean);
+    if (!isResendConfigured() && !isSmtpConfigured()) {
       if (env.isProd) {
         console.error(
-          `[SMTP Warning] Missing required SMTP environment variable(s) in production: ${missingVars.join(', ')}. Verification emails will NOT be delivered.`
+          '[Email Warning] No email provider configured in production. Set RESEND_API_KEY and EMAIL_FROM (recommended for Render Free tier) or SMTP_HOST/SMTP_USER/SMTP_PASS.'
         );
       } else {
         console.info(
-          'SMTP credentials not configured. Running in email dev mode (verification links will be logged).'
+          'No email provider configured (RESEND_API_KEY or SMTP_*). Running in email dev mode (verification links will be logged).'
         );
       }
     }
@@ -40,9 +39,15 @@ async function startServer() {
       console.log(`Server listening on port ${env.port} (${env.nodeEnv})`);
       console.log(`Allowed CORS origins: ${env.clientOrigins.join(', ')}`);
       console.log(`Verification link base URL (CLIENT_APP_URL): ${env.clientAppUrl}`);
-      console.log(
-        `SMTP config: host=${env.smtp.host || '(unset)'}, port=${env.smtp.port}, secure=${env.smtp.secure}, userSet=${Boolean(env.smtp.user)}, passSet=${Boolean(env.smtp.pass)}, from=${env.smtp.from}`
-      );
+      if (isResendConfigured()) {
+        console.info(
+          `Email provider: Resend HTTPS API (apiKeySet=true, from=${env.resend.from})`
+        );
+      } else {
+        console.log(
+          `SMTP config: host=${env.smtp.host || '(unset)'}, port=${env.smtp.port}, secure=${env.smtp.secure}, userSet=${Boolean(env.smtp.user)}, passSet=${Boolean(env.smtp.pass)}, from=${env.smtp.from}`
+        );
+      }
       if (env.isProd && /localhost|127\.0\.0\.1/i.test(env.clientAppUrl)) {
         console.warn(
           `Warning: CLIENT_APP_URL is "${env.clientAppUrl}" in production. Verification emails will link to localhost!`
@@ -57,7 +62,7 @@ async function startServer() {
         );
       }
 
-      if (isSmtpConfigured()) {
+      if (!isResendConfigured() && isSmtpConfigured()) {
         verifySmtpConnection()
           .then(() => {
             console.info(

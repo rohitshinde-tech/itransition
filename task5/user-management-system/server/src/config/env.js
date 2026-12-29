@@ -81,6 +81,13 @@ const smtpFrom =
       ? `User Management System <${smtpUser}>`
       : 'User Management System <noreply@example.com>';
 
+const resendApiKey = normalizeEnvString(process.env.RESEND_API_KEY);
+const rawEmailFrom = normalizeEnvString(process.env.EMAIL_FROM);
+const emailFrom =
+  rawEmailFrom ||
+  (rawSmtpFrom && !isPlaceholderFrom ? rawSmtpFrom : '') ||
+  (resendApiKey ? 'User Management System <onboarding@resend.dev>' : smtpFrom);
+
 const env = {
   nodeEnv,
   isProd,
@@ -103,6 +110,11 @@ const env = {
     configuredOrigins[0] ||
     (isProd ? DEFAULT_PRODUCTION_FRONTEND_ORIGIN : 'http://localhost:5173'),
   emailVerificationExpiresHours: parseNumber(process.env.EMAIL_VERIFICATION_EXPIRES_HOURS, 24),
+  emailFrom,
+  resend: {
+    apiKey: resendApiKey,
+    from: emailFrom,
+  },
   smtp: {
     host: smtpHost,
     port: smtpPort,
