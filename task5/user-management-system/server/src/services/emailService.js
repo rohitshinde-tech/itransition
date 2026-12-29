@@ -1,6 +1,46 @@
 const env = require('../config/env');
 const { getTransporter, isSmtpConfigured } = require('../config/mailer');
 
+function sanitizeSecretText(text) {
+  let sanitized = String(text || '');
+  if (env.smtp.pass) {
+    sanitized = sanitized.split(env.smtp.pass).join('[REDACTED]');
+    const encodedPass = encodeURIComponent(env.smtp.pass);
+    if (encodedPass !== env.smtp.pass) {
+      sanitized = sanitized.split(encodedPass).join('[REDACTED]');
+    }
+  }
+  sanitized = sanitized.replace(/([?&]token=)[^&\s"']+/gi, '$1[REDACTED]');
+  return sanitized;
+}
+
+function sanitizeEmailError(error) {
+  const code = error?.code || undefined;
+  const responseCode = error?.responseCode || undefined;
+  const command = error?.command || undefined;
+  const message = sanitizeSecretText(error?.message || 'Unknown email error');
+
+  let hint;
+  if (code === 'EAUTH' || responseCode === 535 || responseCode === 534) {
+    hint =
+      'SMTP authentication failed. For Gmail, enable 2-Step Verification and use a 16-character App Password as SMTP_PASS.';
+  } else if (code === 'ETIMEDOUT' || code === 'ECONNECTION' || code === 'ENETUNREACH') {
+    hint =
+      'SMTP connection failed/timed out. Note: Render Free tier blocks outbound SMTP ports 25, 465, and 587; use a paid Render instance or an HTTPS email API (port 443).';
+  } else if (code === 'ESOCKET' || /wrong version number|ssl|tls/i.test(message)) {
+    hint =
+      'SMTP TLS handshake failed. Use SMTP_PORT=465 with SMTP_SECURE=true, or SMTP_PORT=587 with SMTP_SECURE=false.';
+  }
+
+  return {
+    ...(code ? { code } : {}),
+    ...(responseCode ? { responseCode } : {}),
+    ...(command ? { command } : {}),
+    message,
+    ...(hint ? { hint } : {}),
+  };
+}
+
 function buildVerificationUrl(rawToken) {
   const baseUrl = env.clientAppUrl.replace(/\/+$/, '');
   return `${baseUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
@@ -57,17 +97,29 @@ async function sendVerificationEmail(payload) {
     `,
   };
 
+  const smtpConfigured = isSmtpConfigured();
+
+  if (!smtpConfigured && env.isProd && env.nodeEnv !== 'test') {
+    console.error(
+      '[Email Error] SMTP is not configured in production (SMTP_HOST, SMTP_USER, SMTP_PASS required). Verification email was not sent.'
+    );
+  }
+
   const transporter = getTransporter();
   const info = await transporter.sendMail(mailOptions);
 
-  if (!isSmtpConfigured() && env.logDevVerificationLinks && !env.isProd && env.nodeEnv !== 'test') {
+  if (smtpConfigured && env.nodeEnv !== 'test') {
+    console.info(
+      `[Email Sent] Verification email sent to ${email} (messageId: ${info.messageId || 'n/a'}).`
+    );
+  } else if (!smtpConfigured && env.logDevVerificationLinks && !env.isProd && env.nodeEnv !== 'test') {
     console.info(`[DEV EMAIL] SMTP not configured. Verification link for ${email}: ${verificationUrl}`);
   }
 
   return {
     messageId: info.messageId,
-    verificationUrl: !isSmtpConfigured() ? verificationUrl : undefined,
-    deliveredViaSmtp: isSmtpConfigured(),
+    verificationUrl: !smtpConfigured ? verificationUrl : undefined,
+    deliveredViaSmtp: smtpConfigured,
   };
 }
 
@@ -75,7 +127,8 @@ function queueVerificationEmail(payload) {
   setImmediate(() => {
     sendVerificationEmail(payload).catch((error) => {
       if (env.nodeEnv !== 'test') {
-        console.error('[Email Error] Failed to send verification email:', error.message);
+        const details = sanitizeEmailError(error);
+        console.error('[Email Error] Failed to send verification email:', details);
       }
     });
   });
@@ -85,4 +138,5 @@ module.exports = {
   buildVerificationUrl,
   sendVerificationEmail,
   queueVerificationEmail,
+  sanitizeEmailError,
 };

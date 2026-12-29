@@ -2,7 +2,8 @@ const app = require('./app');
 const env = require('./config/env');
 const { validateEnv } = require('./config/env');
 const prisma = require('./config/prisma');
-const { isSmtpConfigured } = require('./config/mailer');
+const { isSmtpConfigured, verifySmtpConnection } = require('./config/mailer');
+const { sanitizeEmailError } = require('./services/emailService');
 const { getAuthCookieOptions } = require('./utils/cookies');
 
 async function startServer() {
@@ -18,15 +19,35 @@ async function startServer() {
     }
 
     if (!isSmtpConfigured()) {
-      console.info(
-        'SMTP credentials not configured. Running in email dev mode (verification links will be logged).'
-      );
+      const missingVars = [
+        !env.smtp.host ? 'SMTP_HOST' : null,
+        !env.smtp.user ? 'SMTP_USER' : null,
+        !env.smtp.pass ? 'SMTP_PASS' : null,
+      ].filter(Boolean);
+      if (env.isProd) {
+        console.error(
+          `[SMTP Warning] Missing required SMTP environment variable(s) in production: ${missingVars.join(', ')}. Verification emails will NOT be delivered.`
+        );
+      } else {
+        console.info(
+          'SMTP credentials not configured. Running in email dev mode (verification links will be logged).'
+        );
+      }
     }
 
     const server = app.listen(env.port, () => {
       const cookieOpts = getAuthCookieOptions();
       console.log(`Server listening on port ${env.port} (${env.nodeEnv})`);
       console.log(`Allowed CORS origins: ${env.clientOrigins.join(', ')}`);
+      console.log(`Verification link base URL (CLIENT_APP_URL): ${env.clientAppUrl}`);
+      console.log(
+        `SMTP config: host=${env.smtp.host || '(unset)'}, port=${env.smtp.port}, secure=${env.smtp.secure}, userSet=${Boolean(env.smtp.user)}, passSet=${Boolean(env.smtp.pass)}, from=${env.smtp.from}`
+      );
+      if (env.isProd && /localhost|127\.0\.0\.1/i.test(env.clientAppUrl)) {
+        console.warn(
+          `Warning: CLIENT_APP_URL is "${env.clientAppUrl}" in production. Verification emails will link to localhost!`
+        );
+      }
       console.log(
         `Auth cookie options: httpOnly=${cookieOpts.httpOnly}, secure=${cookieOpts.secure}, sameSite=${cookieOpts.sameSite}, partitioned=${Boolean(cookieOpts.partitioned)}, path=${cookieOpts.path}`
       );
@@ -34,6 +55,18 @@ async function startServer() {
         console.warn(
           `Warning: COOKIE_SAME_SITE is "${cookieOpts.sameSite}" in production. Cross-origin frontends require "none".`
         );
+      }
+
+      if (isSmtpConfigured()) {
+        verifySmtpConnection()
+          .then(() => {
+            console.info(
+              `[SMTP] Connection verified successfully (${env.smtp.host}:${env.smtp.port}, secure=${env.smtp.secure}).`
+            );
+          })
+          .catch((smtpError) => {
+            console.error('[SMTP Verify Error]', sanitizeEmailError(smtpError));
+          });
       }
     });
 

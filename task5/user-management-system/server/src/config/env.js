@@ -53,6 +53,34 @@ const clientOrigins = Array.from(
   ])
 );
 
+function normalizeEnvString(value) {
+  if (value === undefined || value === null) return '';
+  return String(value).trim().replace(/^["']|["']$/g, '').trim();
+}
+
+const smtpHost = normalizeEnvString(process.env.SMTP_HOST);
+const smtpPort = parseNumber(process.env.SMTP_PORT, 587);
+const smtpUser = normalizeEnvString(process.env.SMTP_USER);
+const rawSmtpPass = normalizeEnvString(process.env.SMTP_PASS);
+// Google displays 16-char Gmail App Passwords with spaces; strip them for Gmail SMTP auth
+const isGmailHost = /gmail\.com$/i.test(smtpHost);
+const smtpPass = isGmailHost ? rawSmtpPass.replace(/\s+/g, '') : rawSmtpPass;
+// Port 465 uses implicit TLS (secure: true); ports 587 and 2525 use STARTTLS (secure: false)
+const smtpSecure =
+  smtpPort === 465
+    ? true
+    : smtpPort === 587 || smtpPort === 2525
+      ? false
+      : parseBoolean(process.env.SMTP_SECURE, false);
+const rawSmtpFrom = normalizeEnvString(process.env.SMTP_FROM);
+const isPlaceholderFrom = /@example\.com\s*>?$/i.test(rawSmtpFrom);
+const smtpFrom =
+  rawSmtpFrom && (!isPlaceholderFrom || !smtpUser)
+    ? rawSmtpFrom
+    : smtpUser
+      ? `User Management System <${smtpUser}>`
+      : 'User Management System <noreply@example.com>';
+
 const env = {
   nodeEnv,
   isProd,
@@ -76,12 +104,12 @@ const env = {
     (isProd ? DEFAULT_PRODUCTION_FRONTEND_ORIGIN : 'http://localhost:5173'),
   emailVerificationExpiresHours: parseNumber(process.env.EMAIL_VERIFICATION_EXPIRES_HOURS, 24),
   smtp: {
-    host: process.env.SMTP_HOST || '',
-    port: parseNumber(process.env.SMTP_PORT, 587),
-    secure: parseBoolean(process.env.SMTP_SECURE, false),
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || '',
-    from: process.env.SMTP_FROM || 'User Management System <noreply@example.com>',
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    user: smtpUser,
+    pass: smtpPass,
+    from: smtpFrom,
   },
   authRateLimitMax: parseNumber(process.env.AUTH_RATE_LIMIT_MAX, 30),
   authRateLimitWindowMs: parseNumber(process.env.AUTH_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
