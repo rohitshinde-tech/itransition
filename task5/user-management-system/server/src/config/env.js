@@ -15,11 +15,34 @@ function parseNumber(value, fallback) {
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProd = nodeEnv === 'production';
 
-const rawOrigins = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
-const clientOrigins = rawOrigins
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const DEFAULT_PRODUCTION_FRONTEND_ORIGIN =
+  'https://user-management-system-frontend-nd32.onrender.com';
+const DEFAULT_DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
+function normalizeOrigin(origin) {
+  if (typeof origin !== 'string') return '';
+  return origin.trim().replace(/\/+$/, '');
+}
+
+function parseOrigins(rawOrigins) {
+  if (!rawOrigins) return [];
+  return String(rawOrigins)
+    .split(',')
+    .map(normalizeOrigin)
+    .filter((origin) => origin && origin !== '*');
+}
+
+const configuredOrigins = parseOrigins(process.env.CLIENT_ORIGIN);
+const configuredAppOrigin = normalizeOrigin(process.env.CLIENT_APP_URL);
+
+const clientOrigins = Array.from(
+  new Set([
+    ...configuredOrigins,
+    DEFAULT_PRODUCTION_FRONTEND_ORIGIN,
+    ...DEFAULT_DEV_ORIGINS,
+    ...(configuredAppOrigin && configuredAppOrigin !== '*' ? [configuredAppOrigin] : []),
+  ])
+);
 
 const env = {
   nodeEnv,
@@ -38,7 +61,10 @@ const env = {
       ? parseBoolean(process.env.COOKIE_SECURE, isProd)
       : undefined,
   clientOrigins,
-  clientAppUrl: process.env.CLIENT_APP_URL || clientOrigins[0] || 'http://localhost:5173',
+  clientAppUrl:
+    configuredAppOrigin ||
+    configuredOrigins[0] ||
+    (isProd ? DEFAULT_PRODUCTION_FRONTEND_ORIGIN : 'http://localhost:5173'),
   emailVerificationExpiresHours: parseNumber(process.env.EMAIL_VERIFICATION_EXPIRES_HOURS, 24),
   smtp: {
     host: process.env.SMTP_HOST || '',
