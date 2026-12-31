@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 
 const BASE = process.env.API_URL || 'http://localhost:4000';
 
@@ -95,9 +96,39 @@ async function run() {
 
     const trailerRes = await fetch(`${BASE}${b1.items[0].trailer.videoUrl}`);
     assert.equal(trailerRes.status, 200);
+    assert.equal(trailerRes.headers.get('content-type'), 'video/mp4');
+    assert.equal(trailerRes.headers.get('accept-ranges'), 'bytes');
     const trailerBuf = Buffer.from(await trailerRes.arrayBuffer());
     assert.ok(trailerBuf.length > 20000, 'Trailer MP4 seems too small');
-    console.log(`✓ Trailer MP4 render OK (${Math.round(trailerBuf.length / 1024)} KB)`);
+    const streamHash = crypto.createHash('sha256').update(trailerBuf).digest('hex');
+    console.log(`✓ Trailer MP4 render OK (${Math.round(trailerBuf.length / 1024)} KB, sha256=${streamHash.slice(0, 12)})`);
+
+    // Verify HTTP Range (206 Partial Content) for browser playback & seeking
+    const rangeRes = await fetch(`${BASE}${b1.items[0].trailer.videoUrl}`, {
+      headers: { Range: 'bytes=0-1023' },
+    });
+    assert.equal(rangeRes.status, 206, `Expected 206 Partial Content, got ${rangeRes.status}`);
+    assert.match(rangeRes.headers.get('content-range') || '', /^bytes 0-1023\//);
+    const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());
+    assert.equal(rangeBuf.length, 1024);
+    assert.deepEqual(rangeBuf, trailerBuf.subarray(0, 1024));
+    console.log(`✓ HTTP Range 206 OK (${rangeRes.headers.get('content-range')})`);
+
+    // Verify Download MP4 returns identical bytes with attachment disposition
+    const dlRes = await fetch(`${BASE}${b1.items[0].trailer.videoUrl}&download=1`);
+    assert.equal(dlRes.status, 200);
+    assert.match(dlRes.headers.get('content-disposition') || '', /^attachment;/i);
+    const dlBuf = Buffer.from(await dlRes.arrayBuffer());
+    const dlHash = crypto.createHash('sha256').update(dlBuf).digest('hex');
+    assert.equal(dlHash, streamHash, 'Downloaded MP4 must match streamed MP4 byte-for-byte');
+    console.log(`✓ Download MP4 OK (identical SHA-256, ${dlRes.headers.get('content-disposition')})`);
+
+    // Verify Retry URL returns identical deterministic bytes
+    const retryRes = await fetch(`${BASE}${b1.items[0].trailer.videoUrl}&retry=1`);
+    assert.equal(retryRes.status, 200);
+    const retryBuf = Buffer.from(await retryRes.arrayBuffer());
+    assert.equal(crypto.createHash('sha256').update(retryBuf).digest('hex'), streamHash);
+    console.log(`✓ Retry playback URL OK (identical deterministic bytes)`);
 
     const zipRes = await fetch(`${BASE}/api/export/zip?seed=${seed}&locale=en-US&page=1&pageSize=2`);
     assert.equal(zipRes.status, 200);

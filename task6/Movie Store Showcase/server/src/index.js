@@ -29,18 +29,26 @@ if (fs.existsSync(config.clientDistDir)) {
   });
 }
 
-// Centralized JSON error handler
+// Centralized JSON error handler (logs full detail server-side, hides internals from clients)
 app.use((err, _req, res, _next) => {
   console.error('[SERVER ERROR]', err);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal server error',
-  });
+  const status = err.status || 500;
+  const publicMessage = err.publicMessage || (status < 500 ? err.message : 'Internal server error');
+  res.status(status).json({ error: publicMessage });
 });
 
 app.listen(config.port, () => {
   const stats = getAssetStats();
+  const ff = stats.ffmpeg;
   console.log(`🎬 CineVault Server running at http://localhost:${config.port}`);
   console.log(`   Locales loaded: ${loadedLocales.join(', ')}`);
   console.log(`   Video clips: ${stats.clipCount} (${stats.uniqueClipSequences.toLocaleString()} ordered 3-clip sequences)`);
-  console.log(`   Fonts loaded: ${stats.fontCount} | FFmpeg ready: ${stats.ffmpegReady}`);
+  console.log(`   Fonts loaded: ${stats.fontCount} | FFmpeg ready: ${ff.ready} (${ff.source}: ${ff.binaryName || 'none'})`);
+  console.log(`   FFmpeg version: ${ff.version || 'unavailable'} | Text renderer: ${ff.textRenderer}`);
+  const missingFilters = Object.entries(ff.filters || {})
+    .filter(([, ok]) => !ok)
+    .map(([name]) => name);
+  if (missingFilters.length > 0) {
+    console.warn(`   Missing FFmpeg filters (fallbacks active): ${missingFilters.join(', ')}`);
+  }
 });

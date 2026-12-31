@@ -16,20 +16,24 @@ export default function TrailerPlayer({ movie, ui, autoPlay = false }) {
   const [muted, setMuted] = useState(false);
   const [posterError, setPosterError] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const videoRef = useRef(null);
 
   const posterUrl = resolveMediaUrl(movie.trailer.posterUrl);
   const videoUrl = resolveMediaUrl(movie.trailer.videoUrl);
+  const streamUrl = attempt > 0 ? `${videoUrl}&retry=${attempt}` : videoUrl;
   const downloadUrl = `${videoUrl}&download=1`;
 
   useEffect(() => {
     setMode(autoPlay ? 'loading' : 'poster');
     setPosterError(false);
     setErrorMsg('');
+    setAttempt(0);
   }, [movie.trailer.videoUrl, autoPlay]);
 
   const handleStartPlay = () => {
     setErrorMsg('');
+    setAttempt((prev) => (mode === 'error' ? prev + 1 : prev));
     setMode('loading');
   };
 
@@ -93,13 +97,15 @@ export default function TrailerPlayer({ movie, ui, autoPlay = false }) {
         {(mode === 'loading' || mode === 'playing') && (
           <>
             <video
+              key={`${videoUrl}-${attempt}`}
               ref={videoRef}
-              src={videoUrl}
+              src={streamUrl}
               poster={posterUrl}
               controls
               autoPlay
               muted={muted}
               playsInline
+              preload="metadata"
               onCanPlay={() => {
                 setMode('playing');
                 videoRef.current?.play().catch(() => {});

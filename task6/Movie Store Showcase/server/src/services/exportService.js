@@ -60,7 +60,8 @@ export async function buildPageTrailersZip({ seed, locale, page = 1, pageSize = 
         manifestLines.push(`[OK] ${movie.index}. ${movie.title} -> ${fileName} (${Math.round(buffer.length / 1024)} KB)`);
       } catch (err) {
         failureCount++;
-        manifestLines.push(`[FAILED] ${movie.index}. ${movie.title} -> ${err.message}`);
+        console.error(`[EXPORT ZIP ERROR] movie=${movie.index} "${movie.title}":`, err);
+        manifestLines.push(`[FAILED] ${movie.index}. ${movie.title} -> ${err.publicMessage || 'Trailer render failed'}`);
       }
     }
   }
