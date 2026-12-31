@@ -1,0 +1,255 @@
+{
+  "code": "en-US",
+  "label": "English (USA)",
+  "nativeLabel": "English (USA)",
+  "shortLabel": "EN",
+  "fakerLocale": "en_US",
+  "isCyrillic": false,
+  "genres": [
+    "Action",
+    "Sci-Fi",
+    "Thriller",
+    "Drama",
+    "Comedy",
+    "Mystery",
+    "Adventure",
+    "Crime",
+    "Fantasy",
+    "Horror",
+    "Romance",
+    "Documentary",
+    "Western",
+    "Historical",
+    "Animation",
+    "Noir"
+  ],
+  "genreClipTags": {
+    "Action": ["fire", "city", "flight", "storm"],
+    "Sci-Fi": ["space", "earth", "nebula", "tech"],
+    "Thriller": ["night", "rain", "city", "fog"],
+    "Drama": ["sunset", "ocean", "mountain", "city"],
+    "Comedy": ["city", "road", "sunset", "beach"],
+    "Mystery": ["fog", "night", "rain", "forest"],
+    "Adventure": ["mountain", "desert", "ocean", "forest"],
+    "Crime": ["night", "city", "rain", "neon"],
+    "Fantasy": ["aurora", "forest", "mountain", "nebula"],
+    "Horror": ["fog", "storm", "night", "fire"],
+    "Romance": ["sunset", "ocean", "city", "aurora"],
+    "Documentary": ["earth", "ocean", "mountain", "space"],
+    "Western": ["desert", "sunset", "canyon", "fire"],
+    "Historical": ["mountain", "ocean", "fire", "castle"],
+    "Animation": ["aurora", "nebula", "clouds", "ocean"],
+    "Noir": ["rain", "night", "city", "fog"]
+  },
+  "titleTemplates": [
+    "{adj} {noun}",
+    "The {adj} {noun}",
+    "{noun} of {abstract}",
+    "{place}: {noun}",
+    "{adj} {noun} {suffix}",
+    "Beyond the {noun}",
+    "Last {noun} in {place}",
+    "{verb} the {noun}",
+    "The {noun} Protocol",
+    "{abstract} & {noun}"
+  ],
+  "titleWords": {
+    "adjectives": [
+      "Silent", "Crimson", "Broken", "Midnight", "Golden", "Hollow", "Electric", "Frozen",
+      "Vanishing", "Obsidian", "Velvet", "Shattered", "Lost", "Hidden", "Wild", "Last",
+      "Forgotten", "Burning", "Iron", "Glass", "Shadow", "Silver", "Fierce", "Parallel",
+      "Endless", "Falling", "Rogue", "Ancient", "Restless", "Solar", "Cold", "Faded",
+      "Sacred", "Distant", "Runaway", "Terminal", "Wicked", "Electric", "Atomic", "Quiet"
+    ],
+    "nouns": [
+      "Harbor", "Horizon", "Signal", "Compass", "Empire", "Echo", "Meridian", "Bridge",
+      "Citadel", "Voyager", "Drift", "Mirage", "Passage", "Requiem", "Engine", "Crown",
+      "Labyrinth", "Frontier", "Chronicle", "Beacon", "Valkyrie", "Canyon", "Corridor", "Harvest",
+      "Phantom", "Vector", "Anchor", "Spark", "Tempest", "Station", "Whisper", "Orbit",
+      "Tide", "Highway", "Cipher", "Garden", "Shelter", "Ridge", "Pulse", "Mirror"
+    ],
+    "abstractNouns": [
+      "Ash", "Thunder", "Glass", "Tomorrow", "Mercy", "Silence", "Fire", "Gravity",
+      "Winter", "Memory", "Fate", "Amber", "Dust", "Glory", "Starlight", "Vengeance",
+      "Solitude", "Storms", "Dreams", "Midnight", "Iron", "Time", "Hope", "Shadows"
+    ],
+    "places": [
+      "Chicago", "Nevada", "Alaska", "Boston", "Pacific", "Manhattan", "Brooklyn", "Seattle",
+      "Montana", "Denver", "Memphis", "Orion", "Mojave", "Portland", "Savannah", "Cascade"
+    ],
+    "verbs": [
+      "Chasing", "Crossing", "Breaking", "Following", "Leaving", "Entering", "Finding", "Outrunning",
+      "Forgiving", "Waking", "Burning", "Defending"
+    ],
+    "suffixes": [
+      "Rising", "Zero", "One", "II", "Plus", "Reloaded", "Unbound", "Redemption", "Aftermath", "Prime"
+    ]
+  },
+  "taglines": [
+    "THIS FALL",
+    "ONLY IN THEATERS",
+    "COMING SOON",
+    "NEXT SUMMER",
+    "EVERY SECOND COUNTS",
+    "NO WAY BACK",
+    "BEYOND THE HORIZON",
+    "TRUST NO ONE",
+    "ONE FINAL SHOT",
+    "CHANGE EVERYTHING",
+    "THE TRUTH SURFACES",
+    "WITNESS THE BEGINNING",
+    "A NEW ERA BEGINS",
+    "BEFORE MIDNIGHT",
+    "IN WORLDWIDE RELEASE",
+    "PREPARE FOR IMPACT"
+  ],
+  "credits": {
+    "aFilmBy": "A FILM BY",
+    "starring": "STARRING",
+    "directedBy": "Directed by",
+    "producedBy": "Studio",
+    "inTheaters": "IN THEATERS",
+    "movieBadge": "Feature Film",
+    "seriesBadge": "Original Series",
+    "seasonLabel": "Season",
+    "seasonsLabel": "Seasons",
+    "episodeLabel": "Episodes",
+    "runtimeUnit": "min"
+  },
+  "studios": [
+    "Northstar Pictures", "Redwood Cinema", "Meridian Films", "Harborlight Studios",
+    "Silverline Entertainment", "Westgate Productions", "Pacific Crest Pictures", "Obsidian Frame",
+    "Blue Ridge Studios", "Cinderbox Films", "Apex Reel", "Highland Motion Pictures",
+    "Solstice Cinema", "Ironwood Pictures"
+  ],
+  "synopsisTemplates": [
+    "When {threat} reaches {location}, {protagonist} must {goal} before {twist}.",
+    "In the heart of {location}, {protagonist} uncovers a secret about {threat}, setting off a desperate race to {goal}.",
+    "After years of exile, {protagonist} returns to {location} only to confront {threat} and decide whether to {goal}.",
+    "Caught between loyalty and survival, {protagonist} navigates {location} as {threat} forces an impossible choice: {goal}."
+  ],
+  "synopsisElements": {
+    "protagonists": [
+      "a disgraced pilot", "an ambitious archivist", "a relentless detective", "a young oceanographer",
+      "a former courier", "a night-shift engineer", "a reluctant heir", "a deep-space navigator",
+      "a small-town radio host", "a forensic photographer", "a retired strategist", "a rogue cartographer"
+    ],
+    "threats": [
+      "a vanishing power grid", "an encrypted broadcast", "a centuries-old conspiracy", "a gathering coastal storm",
+      "a rival syndicate", "an unexplained orbital anomaly", "a falsified treaty", "a sudden blackout"
+    ],
+    "goals": [
+      "decode the final message", "protect the last witness", "cross the border unnoticed",
+      "expose the hidden ledger", "restore the lost signal", "reach the safe harbor"
+    ],
+    "locations": [
+      "a rain-soaked port city", "an isolated mountain observatory", "a forgotten desert highway",
+      "a shimmering coastal enclave", "an underground rail network", "a drifting research vessel"
+    ],
+    "twists": [
+      "dawn breaks over the city", "the entire archive disappears", "the last shuttle departs",
+      "the truth tears the team apart", "the city locks down forever"
+    ]
+  },
+  "reviews": {
+    "headlines": [
+      "Unforgettable visual craft",
+      "A gripping rollercoaster from start to finish",
+      "Bold storytelling with a soaring score",
+      "Flawed, yet completely mesmerizing",
+      "Sharp pacing and standout performances",
+      "Pure cinema magic on every level",
+      "Atmosphere that lingers long after the credits",
+      "Ambitious, stylish, and unexpectedly moving",
+      "Solid entertainment for a late-night watch",
+      "Surprisingly taut and brilliantly edited",
+      "An uneven middle saved by an explosive finale",
+      "Quiet confidence and remarkable cinematography",
+      "A fresh spin on classic genre tropes",
+      "Riveting tension without relying on cheap tricks",
+      "Stunning sound design steals the show",
+      "Worth watching twice just to catch the details"
+    ],
+    "openers": [
+      "From the very first shot, the director establishes total control of the mood.",
+      "I went in expecting a standard genre entry, yet this completely surprised me.",
+      "The cinematography alone elevates this well above typical streaming fare.",
+      "Every actor brings real weight and chemistry to the ensemble.",
+      "The opening ten minutes immediately pull you straight into the story.",
+      "While the premise sounds familiar, the execution feels remarkably fresh.",
+      "The sound mixing and score hit with genuine theatrical intensity.",
+      "There is a rare patience in how the mystery unfolds across each act."
+    ],
+    "middles": [
+      "The editing keeps the momentum razor sharp even during quieter character scenes.",
+      "A few subplots could have been trimmed, yet the emotional core never wavers.",
+      "The lighting shifts subtly with the stakes, turning every location into a character.",
+      "Dialogue stays crisp and grounded, giving the cast room to shine.",
+      "The second act takes an unexpected detour that genuinely pays off.",
+      "Color grading and framing give even simple conversations tremendous tension.",
+      "You can feel the craftsmanship behind the transitions and visual rhythm.",
+      "It balances spectacle with intimate human moments effortlessly."
+    ],
+    "closers": [
+      "That final scene will stick with me for weeks.",
+      "Easily one of the most rewarding discoveries I have watched this season.",
+      "Definitely deserves to be played loud on the biggest screen possible.",
+      "Not quite perfection, but wildly entertaining and full of heart.",
+      "A confident triumph that earns every single moment of its climax.",
+      "Give this one a chance — the payoff is completely worth it.",
+      "An instant favorite to recommend to fellow film fans.",
+      "Leaves you smiling, exhausted, and eager for a rewatch."
+    ]
+  },
+  "ui": {
+    "appTitle": "CineVault Showcase",
+    "appSubtitle": "Deterministic Movie & Trailer Generator",
+    "language": "Language",
+    "seed": "Seed",
+    "randomSeed": "Random",
+    "likesAvg": "Likes / Movie",
+    "reviewsAvg": "Reviews / Movie",
+    "tableView": "Table",
+    "galleryView": "Gallery",
+    "exportZip": "Export ZIP",
+    "exporting": "Exporting...",
+    "page": "Page",
+    "previous": "Previous",
+    "next": "Next",
+    "showing": "Showing",
+    "ofUnlimited": "unlimited stream",
+    "columns": {
+      "index": "#",
+      "title": "Title",
+      "actors": "Cast",
+      "year": "Year",
+      "genre": "Genre",
+      "details": "Details"
+    },
+    "playTrailer": "Play Trailer",
+    "pauseTrailer": "Pause",
+    "replayTrailer": "Replay",
+    "renderingTrailer": "Rendering cinematic trailer...",
+    "downloadMp4": "Download MP4",
+    "likes": "Likes",
+    "reviews": "Reviews",
+    "noReviews": "No reviews generated for this title at the current average.",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "loading": "Generating catalog batch...",
+    "loadingMore": "Loading more titles...",
+    "errorTitle": "Unable to load movie catalog",
+    "retry": "Retry",
+    "trailerSpecs": "Trailer Specs",
+    "clips": "Clips",
+    "transition": "Transition",
+    "colorGrade": "Color Grade",
+    "score": "Soundtrack",
+    "duration": "Duration",
+    "cast": "Starring",
+    "director": "Director",
+    "studio": "Studio",
+    "runtime": "Runtime",
+    "resetNotice": "Parameters updated — view reset to start"
+  }
+}

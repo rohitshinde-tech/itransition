@@ -1,0 +1,218 @@
+{
+  "code": "es-ES",
+  "label": "Spanish (Spain)",
+  "nativeLabel": "Español (España)",
+  "shortLabel": "ES",
+  "fakerLocale": "es",
+  "isCyrillic": false,
+  "genres": [
+    "Acción",
+    "Ciencia Ficción",
+    "Suspense",
+    "Drama",
+    "Comedia",
+    "Misterio",
+    "Aventura",
+    "Crimen",
+    "Fantasía",
+    "Terror",
+    "Romance",
+    "Documental",
+    "Western",
+    "Histórica",
+    "Animación",
+    "Cine Negro"
+  ],
+  "genreClipTags": {
+    "Acción": ["fire", "city", "flight", "storm"],
+    "Ciencia Ficción": ["space", "earth", "nebula", "tech"],
+    "Suspense": ["night", "rain", "city", "fog"],
+    "Drama": ["sunset", "ocean", "mountain", "city"],
+    "Comedia": ["city", "road", "sunset", "beach"],
+    "Misterio": ["fog", "night", "rain", "forest"],
+    "Aventura": ["mountain", "desert", "ocean", "forest"],
+    "Crimen": ["night", "city", "rain", "neon"],
+    "Fantasía": ["aurora", "forest", "mountain", "nebula"],
+    "Terror": ["fog", "storm", "night", "fire"],
+    "Romance": ["sunset", "ocean", "city", "aurora"],
+    "Documental": ["earth", "ocean", "mountain", "space"],
+    "Western": ["desert", "sunset", "canyon", "fire"],
+    "Histórica": ["mountain", "ocean", "fire", "castle"],
+    "Animación": ["aurora", "nebula", "clouds", "ocean"],
+    "Cine Negro": ["rain", "night", "city", "fog"]
+  },
+  "titleTemplates": [
+    "{noun} {adj}",
+    "El {noun} {adj}",
+    "{noun} de {abstract}",
+    "{place}: {noun}",
+    "Más allá del {noun}",
+    "Último {noun} en {place}",
+    "{noun} {suffix}",
+    "{abstract} y {noun}"
+  ],
+  "titleWords": {
+    "adjectives": [
+      "Silencioso", "Carmesí", "Roto", "Nocturno", "Dorado", "Helado", "Oculto", "Perdido",
+      "Eterno", "Salvaje", "Oscuro", "Lejano", "Sagrado", "Fugitivo", "Antiguo", "Fiero",
+      "Plateado", "Olvidado", "Ardiente", "Secretos"
+    ],
+    "nouns": [
+      "Horizonte", "Puerto", "Eco", "Brújula", "Imperio", "Puente", "Laberinto", "Refugio",
+      "Viento", "Faro", "Tormenta", "Espejo", "Sendero", "Tren", "Códice", "Corredor",
+      "Cielo", "Pulso", "Fuego", "Ancla", "Valle", "Río"
+    ],
+    "abstractNouns": [
+      "Ceniza", "Silencio", "Sombra", "Memoria", "Destino", "Fuego", "Tormentas", "Invierno",
+      "Gravedad", "Tiempo", "Niebla", "Esperanza", "Venganza", "Luz"
+    ],
+    "places": [
+      "Madrid", "Sevilla", "Valencia", "Bilbao", "Granada", "Toledo", "Atlántico", "Pirineos",
+      "Barcelona", "Asturias", "Málaga", "Galicia"
+    ],
+    "verbs": [
+      "Buscando", "Cruzando", "Siguiendo", "Recordando"
+    ],
+    "suffixes": [
+      "Cero", "II", "Crónica", "Origen", "Protocolo", "Final", "Legado"
+    ]
+  },
+  "taglines": [
+    "ESTE OTOÑO",
+    "SOLO EN CINES",
+    "PRÓXIMAMENTE",
+    "EL PRÓXIMO VERANO",
+    "CADA SEGUNDO CUENTA",
+    "SIN VUELTA ATRÁS",
+    "MÁS ALLÁ DEL HORIZONTE",
+    "NO CONFÍES EN NADIE",
+    "UNA ÚLTIMA OPORTUNIDAD",
+    "LA VERDAD SALE A LA LUZ"
+  ],
+  "credits": {
+    "aFilmBy": "UNA PELÍCULA DE",
+    "starring": "PROTAGONIZADA POR",
+    "directedBy": "Dirigida por",
+    "producedBy": "Estudio",
+    "inTheaters": "EN CINES",
+    "movieBadge": "Película",
+    "seriesBadge": "Serie Original",
+    "seasonLabel": "Temporada",
+    "seasonsLabel": "Temporadas",
+    "episodeLabel": "Episodios",
+    "runtimeUnit": "min"
+  },
+  "studios": [
+    "Solsticio Films", "Costa Brava Pictures", "Alameda Cine", "Norte Visual",
+    "Mirador Estudios", "Horizonte Sur", "Estrella Cine", "Viento Rojo Films"
+  ],
+  "synopsisTemplates": [
+    "Cuando {threat} llega a {location}, {protagonist} debe {goal} antes de que {twist}.",
+    "En el corazón de {location}, {protagonist} descubre un secreto sobre {threat} y lucha por {goal}.",
+    "Tras años de ausencia, {protagonist} regresa a {location} para enfrentarse a {threat}."
+  ],
+  "synopsisElements": {
+    "protagonists": [
+      "una joven archivista", "un detective incansable", "un antiguo piloto", "una oceanógrafa",
+      "un ingeniero nocturno", "una fotógrafa forense", "un cartógrafo solitario"
+    ],
+    "threats": [
+      "una señal cifrada", "un apagón inesperado", "una vieja conspiración", "una tormenta costera",
+      "una anomalía desconocida", "un tratado falsificado"
+    ],
+    "goals": [
+      "descifrar el último mensaje", "proteger al testigo", "recuperar la señal perdida",
+      "cruzar la frontera sin ser visto"
+    ],
+    "locations": [
+      "una ciudad portuaria bajo la lluvia", "un observatorio aislado", "una estación subterránea",
+      "una costa envuelta en niebla", "un archivo histórico"
+    ],
+    "twists": [
+      "llegue el amanecer", "desaparezca el archivo", "salga el último tren",
+      "se cierre toda la ciudad"
+    ]
+  },
+  "reviews": {
+    "headlines": [
+      "Una obra visual absolutamente hipnótica",
+      "Tensión magistral de principio a fin",
+      "Cine audaz con una banda sonora inolvidable",
+      "Interpretaciones soberbias y ritmo preciso",
+      "Una sorpresa fascinante que merece verse",
+      "Atmósfera envolvente y final memorable",
+      "Fotografía deslumbrante en cada plano",
+      "Entretenimiento inteligente y lleno de alma"
+    ],
+    "openers": [
+      "Desde la primera secuencia la dirección impone un estilo inconfundible.",
+      "Entré sin grandes expectativas y salí completamente impresionado.",
+      "La fotografía y el uso de la luz elevan toda la película a otro nivel.",
+      "El reparto transmite una química auténtica en cada escena.",
+      "La mezcla de sonido y la música crean una experiencia cinematográfica total."
+    ],
+    "middles": [
+      "El montaje mantiene un pulso firme incluso en los momentos más íntimos.",
+      "Los diálogos suenan naturales, ágiles y llenos de matices.",
+      "Cada giro del segundo acto resulta tan inesperado como coherente.",
+      "La paleta de color convierte cada ubicación en un personaje más."
+    ],
+    "closers": [
+      "La escena final se queda grabada en la memoria durante semanas.",
+      "Merece disfrutarse a todo volumen en la pantalla más grande posible.",
+      "Sin duda una de las propuestas más frescas de esta temporada.",
+      "Totalmente recomendable para cualquier amante del buen cine."
+    ]
+  },
+  "ui": {
+    "appTitle": "CineVault Showcase",
+    "appSubtitle": "Generador determinista de películas y tráilers",
+    "language": "Idioma",
+    "seed": "Semilla",
+    "randomSeed": "Aleatoria",
+    "likesAvg": "Me gusta / Film",
+    "reviewsAvg": "Reseñas / Film",
+    "tableView": "Tabla",
+    "galleryView": "Galería",
+    "exportZip": "Exportar ZIP",
+    "exporting": "Exportando...",
+    "page": "Página",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "showing": "Mostrando",
+    "ofUnlimited": "flujo ilimitado",
+    "columns": {
+      "index": "#",
+      "title": "Título",
+      "actors": "Reparto",
+      "year": "Año",
+      "genre": "Género",
+      "details": "Detalles"
+    },
+    "playTrailer": "Ver tráiler",
+    "pauseTrailer": "Pausa",
+    "replayTrailer": "Repetir",
+    "renderingTrailer": "Generando tráiler cinematográfico...",
+    "downloadMp4": "Descargar MP4",
+    "likes": "Me gusta",
+    "reviews": "Reseñas",
+    "noReviews": "No se generaron reseñas con el promedio actual.",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "loading": "Generando catálogo...",
+    "loadingMore": "Cargando más títulos...",
+    "errorTitle": "No se pudo cargar el catálogo",
+    "retry": "Reintentar",
+    "trailerSpecs": "Especificaciones del tráiler",
+    "clips": "Clips",
+    "transition": "Transición",
+    "colorGrade": "Color",
+    "score": "Banda sonora",
+    "duration": "Duración",
+    "cast": "Reparto",
+    "director": "Director",
+    "studio": "Estudio",
+    "runtime": "Duración",
+    "resetNotice": "Parámetros actualizados — vista reiniciada"
+  }
+}

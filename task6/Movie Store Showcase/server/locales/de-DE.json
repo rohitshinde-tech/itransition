@@ -1,0 +1,232 @@
+{
+  "code": "de-DE",
+  "label": "German (Germany)",
+  "nativeLabel": "Deutsch (Deutschland)",
+  "shortLabel": "DE",
+  "fakerLocale": "de",
+  "isCyrillic": false,
+  "genres": [
+    "Action",
+    "Science-Fiction",
+    "Thriller",
+    "Drama",
+    "Komödie",
+    "Mystery",
+    "Abenteuer",
+    "Krimi",
+    "Fantasy",
+    "Horror",
+    "Romantik",
+    "Dokumentation",
+    "Western",
+    "Historie",
+    "Animation",
+    "Film Noir"
+  ],
+  "genreClipTags": {
+    "Action": ["fire", "city", "flight", "storm"],
+    "Science-Fiction": ["space", "earth", "nebula", "tech"],
+    "Thriller": ["night", "rain", "city", "fog"],
+    "Drama": ["sunset", "ocean", "mountain", "city"],
+    "Komödie": ["city", "road", "sunset", "beach"],
+    "Mystery": ["fog", "night", "rain", "forest"],
+    "Abenteuer": ["mountain", "desert", "ocean", "forest"],
+    "Krimi": ["night", "city", "rain", "neon"],
+    "Fantasy": ["aurora", "forest", "mountain", "nebula"],
+    "Horror": ["fog", "storm", "night", "fire"],
+    "Romantik": ["sunset", "ocean", "city", "aurora"],
+    "Dokumentation": ["earth", "ocean", "mountain", "space"],
+    "Western": ["desert", "sunset", "canyon", "fire"],
+    "Historie": ["mountain", "ocean", "fire", "castle"],
+    "Animation": ["aurora", "nebula", "clouds", "ocean"],
+    "Film Noir": ["rain", "night", "city", "fog"]
+  },
+  "titleTemplates": [
+    "{adj} {noun}",
+    "Der {adj} {noun}",
+    "{noun} der {abstract}",
+    "{place}: {noun}",
+    "{noun} {suffix}",
+    "Jenseits der {abstract}",
+    "Letzter {noun} in {place}",
+    "Akte {noun}",
+    "{abstract} & {noun}",
+    "Unter dem {noun}"
+  ],
+  "titleWords": {
+    "adjectives": [
+      "Stiller", "Roter", "Zerbrochener", "Dunkler", "Goldener", "Kalter", "Verlorener", "Letzter",
+      "Eiserner", "Leiser", "Fremder", "Wilder", "Endloser", "Schwarzer", "Silberner", "Verborgener",
+      "Gefährlicher", "Ewiger", "Nächtlicher", "Ferner", "Brennender", "Gläserner", "Vergessener", "Tiefer"
+    ],
+    "nouns": [
+      "Hafen", "Horizont", "Kompass", "Schatten", "Winter", "Turm", "Zug", "Pakt",
+      "Wald", "Fluss", "Wind", "Sturm", "Spiegel", "Schlüssel", "Bunker", "Nebel",
+      "Express", "Klang", "Gipfel", "Kodex", "Riss", "Weg", "Himmel", "Anker",
+      "Faden", "Ruf", "Funke", "Kanal", "Kreis", "Grenzpunkt"
+    ],
+    "abstractNouns": [
+      "Stille", "Nacht", "Erinnerung", "Hoffnung", "Asche", "Zeit", "Wahrheit", "Dämmerung",
+      "Schwerkraft", "Vernunft", "Angst", "Kälte", "Freiheit", "Zukunft", "Rache", "Stimmen"
+    ],
+    "places": [
+      "Berlin", "Hamburg", "München", "Bremen", "Kiel", "Alpen", "Nordsee", "Dresden",
+      "Leipzig", "Rheinland", "Sylt", "Stuttgart", "Schwarzwald", "Ostsee"
+    ],
+    "verbs": [
+      "Suche nach", "Flucht aus", "Rückkehr nach", "Reise durch"
+    ],
+    "suffixes": [
+      "Protokoll", "Null", "II", "Chronik", "Erbe", "Finale", "Echo", "Aufbruch"
+    ]
+  },
+  "taglines": [
+    "DIESEN HERBST",
+    "NUR IM KINO",
+    "DEMNÄCHST",
+    "NÄCHSTEN SOMMER",
+    "JEDE SEKUNDE ZÄHLT",
+    "KEIN ZURÜCK",
+    "JENSEITS DES HORIZONTS",
+    "VERTRAUE NIEMANDEM",
+    "EINE LETZTE CHANCE",
+    "ALLES ÄNDERT SICH",
+    "DIE WAHRHEIT KOMMT AN LICHT",
+    "EIN NEUES KAPITEL"
+  ],
+  "credits": {
+    "aFilmBy": "EIN FILM VON",
+    "starring": "MIT",
+    "directedBy": "Regie",
+    "producedBy": "Studio",
+    "inTheaters": "IM KINO",
+    "movieBadge": "Spielfilm",
+    "seriesBadge": "Original-Serie",
+    "seasonLabel": "Staffel",
+    "seasonsLabel": "Staffeln",
+    "episodeLabel": "Folgen",
+    "runtimeUnit": "Min."
+  },
+  "studios": [
+    "Nordlicht Film", "Alpenblick Pictures", "Elbe Kino Studios", "Sternberg Produktion",
+    "Rheingold Filmwerk", "Hanseatic Pictures", "Nachtlicht Studios", "Bergmann Medien",
+    "Kronenlicht Film", "Ostwind Produktion"
+  ],
+  "synopsisTemplates": [
+    "Als {threat} {location} erreicht, muss {protagonist} {goal}, bevor {twist}.",
+    "Mitten in {location} entdeckt {protagonist} ein Geheimnis über {threat} und kämpft darum, {goal}.",
+    "Nach Jahren im Exil kehrt {protagonist} zurück nach {location}, wo {threat} alles verändert."
+  ],
+  "synopsisElements": {
+    "protagonists": [
+      "ein junger Archivar", "eine entschlossene Ermittlerin", "ein ehemaliger Pilot",
+      "eine Meeresbiologin", "ein ruhiger Ingenieur", "eine erfahrene Fotografin",
+      "ein eigenwilliger Kartograf", "eine Nachtschicht-Ärztin"
+    ],
+    "threats": [
+      "ein plötzlicher Stromausfall", "eine verschlüsselte Nachricht", "ein altes Komplott",
+      "ein schwerer Küstensturm", "eine geheimnisvolle Anomalie", "ein vergessenes Dokument"
+    ],
+    "goals": [
+      "die Wahrheit ans Licht zu bringen", "den letzten Zeugen zu schützen",
+      "das Signal wiederherzustellen", "die Grenze unbemerkt zu überqueren"
+    ],
+    "locations": [
+      "einer verregneten Hafenstadt", "einer entlegenen Bergstation", "einem verlassenen Bahnhof",
+      "einer dunklen Küsteninsel", "einem historischen Archiv"
+    ],
+    "twists": [
+      "der Morgen anbricht", "die Akten für immer verschwinden",
+      "der letzte Zug abfährt", "die Stadt komplett abgeriegelt wird"
+    ]
+  },
+  "reviews": {
+    "headlines": [
+      "Beeindruckende Bildsprache und starke Atmosphäre",
+      "Packend bis zur allerletzten Minute",
+      "Großes Kino mit unvergesslichem Soundtrack",
+      "Ruhig erzählt, aber ungeheuer intensiv",
+      "Kluges Drehbuch trifft auf starke Darsteller",
+      "Ein echter Geheimtipp für lange Filmabende",
+      "Visuell berauschend und emotional überraschend",
+      "Spannend inszeniert ohne unnötige Klischees",
+      "Kleinere Längen, aber ein furioses Finale",
+      "Stimmungsvolle Kameraarbeit in jeder Einstellung"
+    ],
+    "openers": [
+      "Schon die ersten Minuten ziehen einen unmittelbar in diese Welt hinein.",
+      "Ich hatte deutlich weniger erwartet, doch der Film hat mich komplett überzeugt.",
+      "Die Kameraarbeit und das Lichtdesign sind auf absolut höchstem Niveau.",
+      "Das Ensemble spielt unglaublich harmonisch und glaubwürdig zusammen.",
+      "Selten baut ein Genrefilm so geduldig und wirkungsvoll Spannung auf.",
+      "Musik und Tonmischung sorgen für echtes Kinofeeling im Wohnzimmer."
+    ],
+    "middles": [
+      "Der Schnitt hält das Tempo genau richtig, selbst in den stillen Passagen.",
+      "Manche Nebenstränge bleiben offen, doch der emotionale Kern trägt den ganzen Film.",
+      "Die Dialoge wirken natürlich, pointiert und niemals aufgesetzt.",
+      "In der zweiten Hälfte nimmt die Geschichte eine unerwartete Wendung.",
+      "Farbgebung und Perspektiven verleihen jeder Szene eine eigene Handschrift.",
+      "Besonders die Übergänge und der Rhythmus zeigen echtes Handwerk."
+    ],
+    "closers": [
+      "Die Schlussszene bleibt einem noch tagelang im Gedächtnis.",
+      "Klare Empfehlung für alle, die atmosphärisches Kino schätzen.",
+      "Unbedingt mit gutem Ton auf einem großen Bildschirm ansehen.",
+      "Kein perfektes Meisterwerk, aber unglaublich fesselnd und mutig.",
+      "Ein starkes Finale, das jede Minute Vorbereitung rechtfertigt.",
+      "Diesen Film werde ich sicher noch ein zweites Mal entdecken."
+    ]
+  },
+  "ui": {
+    "appTitle": "CineVault Showcase",
+    "appSubtitle": "Deterministischer Film- & Trailer-Generator",
+    "language": "Sprache",
+    "seed": "Seed",
+    "randomSeed": "Zufall",
+    "likesAvg": "Likes / Film",
+    "reviewsAvg": "Kritiken / Film",
+    "tableView": "Tabelle",
+    "galleryView": "Galerie",
+    "exportZip": "ZIP-Export",
+    "exporting": "Exportiere...",
+    "page": "Seite",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "showing": "Zeige",
+    "ofUnlimited": "unbegrenzter Stream",
+    "columns": {
+      "index": "#",
+      "title": "Titel",
+      "actors": "Besetzung",
+      "year": "Jahr",
+      "genre": "Genre",
+      "details": "Details"
+    },
+    "playTrailer": "Trailer abspielen",
+    "pauseTrailer": "Pause",
+    "replayTrailer": "Nochmal",
+    "renderingTrailer": "Kinotrailer wird erstellt...",
+    "downloadMp4": "MP4 laden",
+    "likes": "Likes",
+    "reviews": "Kritiken",
+    "noReviews": "Für diesen Titel wurden bei diesem Durchschnitt keine Kritiken erzeugt.",
+    "expand": "Öffnen",
+    "collapse": "Schließen",
+    "loading": "Lade Filmkatalog...",
+    "loadingMore": "Weitere Titel werden geladen...",
+    "errorTitle": "Filmkatalog konnte nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "trailerSpecs": "Trailer-Details",
+    "clips": "Clips",
+    "transition": "Übergang",
+    "colorGrade": "Farblook",
+    "score": "Soundtrack",
+    "duration": "Dauer",
+    "cast": "Besetzung",
+    "director": "Regie",
+    "studio": "Studio",
+    "runtime": "Laufzeit",
+    "resetNotice": "Parameter geändert — Ansicht zurückgesetzt"
+  }
+}

@@ -1,0 +1,435 @@
+[
+  {
+    "file": "clip_01_aurora.mp4",
+    "label": "Earth observations taken by Expedition 44 crewme",
+    "tags": [
+      "aurora",
+      "space",
+      "night",
+      "fantasy"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_02_aurora.mp4",
+    "label": "Earth Observations taken by the Expedition 35 Cr",
+    "tags": [
+      "aurora",
+      "space",
+      "night",
+      "fantasy"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_03_fire.mp4",
+    "label": "KSC00pp1809",
+    "tags": [
+      "fire",
+      "action",
+      "night",
+      "flight"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_04_fire.mp4",
+    "label": "KSC-00pp1809",
+    "tags": [
+      "fire",
+      "action",
+      "night",
+      "flight"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_05_nebula.mp4",
+    "label": "James Webb Space Telescope NIRCam Image of the “",
+    "tags": [
+      "nebula",
+      "space",
+      "tech"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_06_nebula.mp4",
+    "label": "JWST’s First Full-Color Images",
+    "tags": [
+      "nebula",
+      "space",
+      "tech"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_07_city.mp4",
+    "label": "iss070e062746",
+    "tags": [
+      "city",
+      "night",
+      "earth",
+      "neon",
+      "thriller"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_08_city.mp4",
+    "label": "Earth Observations taken by the Expedition 35 Cr",
+    "tags": [
+      "city",
+      "night",
+      "earth",
+      "neon",
+      "thriller"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_09_desert.mp4",
+    "label": "Hubble Takes Mars Portrait Near Close Approach",
+    "tags": [
+      "desert",
+      "canyon",
+      "mountain",
+      "western"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_10_desert.mp4",
+    "label": "Hubble Takes Mars Portrait Near Close Approach",
+    "tags": [
+      "desert",
+      "canyon",
+      "mountain",
+      "western"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_11_storm.mp4",
+    "label": "Hurricane Bertha taken by the Expedition 17 Crew",
+    "tags": [
+      "storm",
+      "ocean",
+      "rain",
+      "horror"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_12_storm.mp4",
+    "label": "Hurricane Bertha taken by the Expedition 17 Crew",
+    "tags": [
+      "storm",
+      "ocean",
+      "rain",
+      "horror"
+    ],
+    "duration": 7.5,
+    "source": "NASA Public Domain"
+  },
+  {
+    "file": "clip_13_city.mp4",
+    "label": "Noir City Street",
+    "tags": [
+      "city",
+      "night",
+      "rain",
+      "noir",
+      "crime"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_14_ocean.mp4",
+    "label": "Coastal Cliff Dusk",
+    "tags": [
+      "ocean",
+      "sunset",
+      "drama",
+      "romance"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_15_forest.mp4",
+    "label": "Misty Forest Trail",
+    "tags": [
+      "forest",
+      "fog",
+      "mystery",
+      "fantasy"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_16_mountain.mp4",
+    "label": "Alpine Mountain Ridge",
+    "tags": [
+      "mountain",
+      "clouds",
+      "adventure",
+      "drama"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_17_road.mp4",
+    "label": "Open Highway Horizon",
+    "tags": [
+      "road",
+      "sunset",
+      "desert",
+      "western"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_18_city.mp4",
+    "label": "Metropolis Skyline",
+    "tags": [
+      "city",
+      "neon",
+      "thriller",
+      "action"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_19_ocean.mp4",
+    "label": "Stormy Ocean Waves",
+    "tags": [
+      "ocean",
+      "storm",
+      "horror",
+      "drama"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_20_desert.mp4",
+    "label": "Golden Desert Dunes",
+    "tags": [
+      "desert",
+      "sunset",
+      "adventure",
+      "western"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_21_castle.mp4",
+    "label": "Historic Bridge Fog",
+    "tags": [
+      "castle",
+      "fog",
+      "historical",
+      "mystery"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_22_neon.mp4",
+    "label": "Neon Night Reflection",
+    "tags": [
+      "neon",
+      "night",
+      "crime",
+      "city"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_23_ocean.mp4",
+    "label": "Harbor Twilight",
+    "tags": [
+      "ocean",
+      "city",
+      "sunset",
+      "romance"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_24_canyon.mp4",
+    "label": "Red Canyon Shadows",
+    "tags": [
+      "canyon",
+      "desert",
+      "western",
+      "action"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_25_mountain.mp4",
+    "label": "Arctic Glacier Ice",
+    "tags": [
+      "mountain",
+      "fog",
+      "ocean",
+      "thriller"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_26_fog.mp4",
+    "label": "Foggy Station Platform",
+    "tags": [
+      "fog",
+      "night",
+      "noir",
+      "mystery"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_27_beach.mp4",
+    "label": "Coastal Horizon Aerial",
+    "tags": [
+      "beach",
+      "ocean",
+      "comedy",
+      "romance"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_28_fire.mp4",
+    "label": "Night Firelight",
+    "tags": [
+      "fire",
+      "night",
+      "action",
+      "horror"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_29_castle.mp4",
+    "label": "Grand Arches Light",
+    "tags": [
+      "castle",
+      "historical",
+      "drama",
+      "mystery"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_30_mountain.mp4",
+    "label": "Alpine Mirror Lake",
+    "tags": [
+      "mountain",
+      "ocean",
+      "drama",
+      "fantasy"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_31_city.mp4",
+    "label": "Night Transit Motion",
+    "tags": [
+      "city",
+      "neon",
+      "tech",
+      "thriller"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_32_clouds.mp4",
+    "label": "Highland Storm Clouds",
+    "tags": [
+      "clouds",
+      "storm",
+      "historical",
+      "drama"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_33_fog.mp4",
+    "label": "Coastal Lighthouse Fog",
+    "tags": [
+      "fog",
+      "ocean",
+      "horror",
+      "mystery"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_34_road.mp4",
+    "label": "Winding Forest Road",
+    "tags": [
+      "road",
+      "forest",
+      "comedy",
+      "adventure"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_35_tech.mp4",
+    "label": "Glass Tower Reflections",
+    "tags": [
+      "tech",
+      "city",
+      "crime",
+      "thriller"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  },
+  {
+    "file": "clip_36_mountain.mp4",
+    "label": "Volcanic Ridge Mist",
+    "tags": [
+      "mountain",
+      "fire",
+      "storm",
+      "action"
+    ],
+    "duration": 7.5,
+    "source": "Unsplash / Picsum"
+  }
+]
