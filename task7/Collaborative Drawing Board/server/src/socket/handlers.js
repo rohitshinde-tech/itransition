@@ -1,3 +1,4 @@
+import { describePrismaError } from '../db.js';
 import {
   applyDrawingAction,
   getBoardWithActions,
@@ -32,11 +33,14 @@ function formatSocketError(error) {
   if (error instanceof ServiceError) {
     return { message: error.message, code: error.code };
   }
-  if (error?.code?.startsWith?.('P')) {
-    console.error('Prisma socket error:', error.code, error.message);
+  if (
+    error?.code?.startsWith?.('P') ||
+    error?.name === 'PrismaClientInitializationError'
+  ) {
+    console.error('Prisma socket error:', error.code || error.name, error.message);
     return {
-      message: 'Failed to save changes to MySQL. Please verify database connectivity.',
-      code: 'DATABASE_ERROR',
+      message: describePrismaError(error),
+      code: error.code || 'DATABASE_ERROR',
     };
   }
   console.error('Socket handler error:', error);

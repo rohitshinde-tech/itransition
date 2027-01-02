@@ -63,6 +63,7 @@ export function useBoardSocket({ boardId, userId, userName, onToast }) {
     const handleConnect = () => {
       const isReconnect = hadConnectedOnceRef.current;
       hadConnectedOnceRef.current = true;
+      setLoadError('');
       joinBoard(socket, isReconnect);
     };
 
@@ -76,8 +77,15 @@ export function useBoardSocket({ boardId, userId, userName, onToast }) {
       }
     };
 
-    const handleConnectError = () => {
+    const handleConnectError = (err) => {
+      const detail = err?.message || 'Unable to connect to real-time server.';
+      console.error('[Socket] connect_error:', detail);
       setConnectionStatus('disconnected');
+      if (!hadConnectedOnceRef.current) {
+        setLoadError(
+          `Unable to connect to real-time server (${detail}). Verify VITE_SOCKET_URL and backend CLIENT_ORIGIN settings.`
+        );
+      }
     };
 
     const handleBoardInit = (payload) => {

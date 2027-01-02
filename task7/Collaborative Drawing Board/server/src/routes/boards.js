@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { checkDatabaseHealth } from '../db.js';
+import { checkDatabaseHealth, describePrismaError } from '../db.js';
 import {
   createBoard,
   getBoardWithActions,
@@ -7,19 +7,23 @@ import {
   ServiceError,
 } from '../services/boardService.js';
 
-export function createBoardsRouter(getOnlineCountByBoard) {
+export function createBoardsRouter(getOnlineCountByBoard, healthHandler) {
   const router = Router();
 
-  router.get('/health', async (_req, res) => {
+  const defaultHealthHandler = async (_req, res) => {
     const db = await checkDatabaseHealth();
     const status = db.ok ? 200 : 503;
     res.status(status).json({
       status: db.ok ? 'ok' : 'degraded',
       database: db.ok ? 'connected' : 'disconnected',
+      code: db.ok ? undefined : db.code,
       error: db.ok ? undefined : db.error,
+      uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });
-  });
+  };
+
+  router.get('/health', healthHandler || defaultHealthHandler);
 
   router.get('/boards', async (_req, res, next) => {
     try {
@@ -68,11 +72,14 @@ export function createBoardsRouter(getOnlineCountByBoard) {
         code: error.code,
       });
     }
-    if (error?.code?.startsWith?.('P')) {
-      console.error('Prisma error:', error.code, error.message);
+    if (
+      error?.code?.startsWith?.('P') ||
+      error?.name === 'PrismaClientInitializationError'
+    ) {
+      console.error('Prisma error:', error.code || error.name, error.message);
       return res.status(503).json({
-        error: 'Database error. Please ensure MySQL is running and try again.',
-        code: 'DATABASE_ERROR',
+        error: describePrismaError(error),
+        code: error.code || 'DATABASE_ERROR',
       });
     }
     console.error('Unhandled API error:', error);
