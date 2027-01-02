@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Board {
+  id            String          @id @default(uuid()) @db.VarChar(36)
+  name          String          @db.VarChar(120)
+  createdBy     String          @default("Anonymous") @db.VarChar(80)
+  lastSeq       Int             @default(0)
+  lastUndoneSeq Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  actions       DrawingAction[]
+
+  @@index([createdAt])
+  @@map("boards")
+}
+
+model DrawingAction {
+  id        String   @id @db.VarChar(64)
+  boardId   String   @db.VarChar(36)
+  userId    String   @db.VarChar(64)
+  userName  String   @db.VarChar(80)
+  seq       Int
+  type      String   @db.VarChar(32)
+  elementId String   @db.VarChar(64)
+  title     String   @db.VarChar(160)
+  payload   Json
+  isUndone  Boolean  @default(false)
+  undoneSeq Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, seq])
+  @@index([boardId, isUndone, seq])
+  @@index([boardId, userId, isUndone, seq])
+  @@index([boardId, userId, isUndone, undoneSeq])
+  @@index([boardId, elementId])
+  @@map("drawing_actions")
+}
