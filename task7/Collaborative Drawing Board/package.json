@@ -1,0 +1,15 @@
+{
+  "name": "collaborative-drawing-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time collaborative drawing board with independent per-user undo/redo",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build:client": "npm run build --prefix client",
+    "start:server": "npm run start --prefix server",
+    "db:push": "npm run db:push --prefix server",
+    "db:generate": "npm run db:generate --prefix server"
+  }
+}
